@@ -14,7 +14,7 @@ import SwiftUI
             /// Navigation is driven by `AppRouter` through its `NavigationPath`.
             NavigationStack(path: $router.path) {
                 Group {
-                    Home()
+                    MatchTestView(match: Match(playersA: ["Ana"], playersB: ["Bia"]))
                 }
                 .navigationDestination(for: Route.self) { route in
                     RouterManager(route: route)

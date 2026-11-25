@@ -11,7 +11,26 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "TenisScore", "target-membership": [ "TenisScore" ] },
+    {
+      "kind": "folder",
+      "path": "TenisScore",
+      "target-membership": [
+        "TenisScore",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "TenisScore",
+          "exclusions": [
+            "Data/Models/Game.swift",
+            "Data/Models/GameSidePoints.swift",
+            "Data/Models/Match.swift",
+            "Data/Models/MatchSet.swift",
+            "Data/Models/MatchSide.swift",
+            "Data/Models/Player.swift",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "TenisScoreTests", "target-membership": [ "TenisScoreTests" ] },
     {
       "kind": "group",

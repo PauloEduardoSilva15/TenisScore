@@ -29,7 +29,8 @@ struct RouterManager: View {
     var body: some View {
         switch route {
         case .homeScreen:
-            Home()
+            MatchTestView(match: Match(playersA: ["Ana"], playersB: ["Bia"]))
+//            Home(match: Match2(playersA: [], playersB: [], bestOf: 3, hasTieBreak: true, firstServer: .a, history: [.a]))
             
         case .matchCreationView:
             MatchCreationView()
