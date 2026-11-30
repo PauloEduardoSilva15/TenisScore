@@ -27,13 +27,31 @@ struct OnMatchView: View {
                     MatchScoreView(
                         side: match.teamA,
                         match: match,
-                        teamColor: .team1
+                        teamColor: .team1,
+                        matchWin: {
+                            router.push(.endMatchView(match: match, type: .match))
+                        },
+                        setWin: {
+                            router.push(.endMatchView(match: match, type: .set))
+                        },
+                        gameWin: {
+                            router.push(.endMatchView(match: match, type: .game))
+                        }
                     )
 
                     MatchScoreView(
                         side: match.teamB,
                         match: match,
-                        teamColor: .team2
+                        teamColor: .team2,
+                        matchWin: {
+                            router.push(.endMatchView(match: match, type: .match))
+                        },
+                        setWin: {
+                            router.push(.endMatchView(match: match, type: .set))
+                        },
+                        gameWin: {
+                            router.push(.endMatchView(match: match, type: .game))
+                        }
                     )
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

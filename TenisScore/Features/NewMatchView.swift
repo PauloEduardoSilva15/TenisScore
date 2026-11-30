@@ -43,7 +43,7 @@ struct NewMatchView: View {
                 }
                 .padding(.vertical, verticalFieldPadding)
                 .padding(.horizontal, horizontalFieldPadding)
-                .glassEffect(.regular, in: .rect(cornerRadius: 30))
+                .glassEffect(.regular.interactive(false), in: .rect(cornerRadius: 30))
                 .padding(.bottom)
 
                 HStack {
