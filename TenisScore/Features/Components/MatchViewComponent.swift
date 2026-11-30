@@ -8,80 +8,120 @@
 import SwiftUI
 
 struct MatchViewComponent: View {
+    let match: Match
+    private let paddingDefaultValueForThisView: CGFloat = 18
+    
+    var body: some View {
+        LiquidGlassCard {
+            VStack {
+                headerSectionCard()
+                    .padding(.horizontal, paddingDefaultValueForThisView)
+                    .padding(.top, paddingDefaultValueForThisView)
+                
+                CustomDivider(viewPadding: paddingDefaultValueForThisView)
+                
+                bodySectionCard(match)
+                    .padding()
+                
+                FooterSectionCard(viewPadding: paddingDefaultValueForThisView)
+            }
+        }
+    }
+}
 
-    var match: Match
+struct headerSectionCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack{
+                Text("Partida de Tênis")
+                    .font(.title3)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                
+                Text("24/Nov")
+                    .font(.subheadline)
+                    .foregroundStyle(.text)
+            }
+                        
+            Text("2 vs 2 ∙ 5 Sets")
+                .font(.footnote)
+                .foregroundStyle(.text)
+        }
+    }
+}
+
+struct bodySectionCard: View {
+    let match: Match
+    
+    init(_ match: Match) {
+        self.match = match
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("Resultado")
+                .font(.footnote)
+                .fontWeight(.medium)
+                .foregroundStyle(.text)
+            
+            HStack(spacing: 12) {
+                #warning("Fazer um init diferente para cada estilo de botao de times que tem (3 no total)")
+                ScoreTeamCard(side: match.sides[0], teamColor: .blue)
+                    .aspectRatio(contentMode: .fit)
+                ScoreTeamCard(side: match.sides[1], teamColor: .red)
+                    .aspectRatio(contentMode: .fit)
+            }
+        }
+    }
+}
+
+struct FooterSectionCard: View {
+    private let cardCornerRadius: CGFloat = 28
+    
+    let viewPadding: CGFloat
 
     var body: some View {
-        let side = match.winner ?? match.teamA
-        let teamColor = Color(side.colorName)
-
-        HStack(alignment: .center, spacing: 16) {
-            VStack(spacing: 0) {
-                VStack(spacing: 8) {
-                    Text(side.name)
-                        .font(.title2.bold())
-
-                    Text(side.players.map(\.name).joined(separator: " · "))
-                        .font(.callout)
-                }
-                .multilineTextAlignment(.center)
-                .padding(16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                Text(match.winner == nil ? "Em andamento" : "Vencedores")
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 16)
-                    .frame(maxWidth: .infinity)
-                    .background(.black.opacity(0.15))
+        HStack {
+            Text("Encerrada")
+            Spacer()
+            HStack(spacing: 6){
+                Text("Time 1 venceu")
+                Image(systemName: "tennisball.fill")
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(teamColor)
-            .clipShape(.rect(cornerRadius: 28))
-
-            VStack(spacing: 12) {
-                Text("Placar \(match.setsWon(by: match.teamA)) a \(match.setsWon(by: match.teamB))")
-                    .font(.title3.bold())
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.cardBg, in: .rect(cornerRadius: 20))
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(match.playerQuantity.rawValue) vs \(match.playerQuantity.rawValue) · \(match.setQuantity.rawValue) sets")
-                    Text(match.date, format: .dateTime.day().month(.abbreviated))
-                    Text("Tênis")
-                }
-                .font(.callout)
-                .padding(.vertical, 10)
-                .padding(.horizontal, 20)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .background(Color.cardBg, in: .rect(cornerRadius: 20))
-            }
-            .frame(maxWidth: .infinity)
-            .foregroundStyle(.text)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(12)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+        .font(.subheadline)
+        .fontWeight(.semibold)
+        .foregroundStyle(.textColorCard)
+        .padding(.horizontal, viewPadding)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background(.white)
+        .clipShape(UnevenRoundedRectangle(
+            topLeadingRadius: 0,
+            bottomLeadingRadius: cardCornerRadius,
+            bottomTrailingRadius: cardCornerRadius,
+            topTrailingRadius: 0,
+            style: .continuous
+            )
+        )
+    }
+}
+
+struct CustomDivider: View {
+    let viewPadding: CGFloat
+    
+    var body: some View {
+        Rectangle()
+            .fill(.text.opacity(0.3))
+            .frame(height: 2)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, viewPadding)
     }
 }
 
 #Preview {
-    if let match = try? Match(
-        players: [
-            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-            Player(name: "Igor"),
-        ],
-        playerQuantity: .pairs,
-        setQuantity: .three
-    ) {
-        MatchViewComponent(match: match)
-            .padding()
-    } else {
-        Text("Unable to create the preview match.")
+    NavigationView {
+        MatchViewComponent(match: MatchViewComponent.preview)
     }
 }
