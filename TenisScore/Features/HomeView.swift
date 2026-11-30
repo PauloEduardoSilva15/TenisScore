@@ -17,16 +17,22 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             ForEach(matches) { match in
-                MatchViewComponent(match: match)
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) {
-                            modelContext.delete(match)
-                        } label: {
-                            Label("Excluir", systemImage: "trash")
-                        }
+                Button {
+                    if (!match.isEnd) {
+                        router.push(.onMatchView(match: match))
                     }
+                } label: {
+                    MatchViewComponent(match: match)
+                        .padding(.horizontal)
+                        .padding(.vertical, 8)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                modelContext.delete(match)
+                            } label: {
+                                Label("Excluir", systemImage: "trash")
+                            }
+                        }
+                }
             }
         }
         .swipeActionsContainer()
