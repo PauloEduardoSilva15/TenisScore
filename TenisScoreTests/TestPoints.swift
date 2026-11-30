@@ -13,13 +13,18 @@ import Testing
 @MainActor
 struct TestPoints {
 
-    static var players: [Player] { [Player(name: "Nome 1"), Player(name: "Nome 2")] }
+    static var players: [Player] {
+        [Player(name: "Nome 1"), Player(name: "Nome 2")]
+    }
 
     @Test(
         "Make match with wrong number of players",
         arguments: [
-            (1, MatchPlayerQuantity.singles), (3, MatchPlayerQuantity.singles),
-            (1, MatchPlayerQuantity.pairs), (3, MatchPlayerQuantity.pairs),
+            (0, MatchPlayerQuantity.singles), (1, MatchPlayerQuantity.singles),
+            (3, MatchPlayerQuantity.singles), (4, MatchPlayerQuantity.singles),
+            (0, MatchPlayerQuantity.pairs), (1, MatchPlayerQuantity.pairs),
+            (2, MatchPlayerQuantity.pairs), (3, MatchPlayerQuantity.pairs),
+            (5, MatchPlayerQuantity.pairs),
         ]
     )
     func makeMatchWithProperNumber(
@@ -28,7 +33,7 @@ struct TestPoints {
     ) throws {
         var playerList: [Player] = []
 
-        for i in 1...howMany {
+        for i in 0..<howMany {
             playerList.append(Player(name: "Nome " + String(i)))
         }
 
@@ -41,15 +46,15 @@ struct TestPoints {
         }
     }
 
-    @Test("Add point to a match", arguments: [1, 2, 3])
-    func testAddingPoints(howMany: Int) throws {
+    @Test("Add point to a match", arguments: [1, 2, 3], [false, true])
+    func testAddingPoints(howMany: Int, useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
+        let side1 = useTeamB ? match.teamB : match.teamA
 
         for _ in 1...howMany {
             try match.incrementPoints(for: side1)
@@ -61,19 +66,19 @@ struct TestPoints {
         #expect(
             game.points.first { $0.matchSide.id == side1.id }?.points == howMany
         )
-        #expect(game.whoIsWinning.name == side1.name)
+        #expect(game.whoIsWinning.id == side1.id)
     }
 
-    @Test("Remove points from a match")
-    func testRemovingPoints() throws {
+    @Test("Remove points from a match", arguments: [false, true])
+    func testRemovingPoints(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-        let side2 = match.teamB
+        let side1 = useTeamB ? match.teamB : match.teamA
+        let side2 = useTeamB ? match.teamA : match.teamB
 
         // Add points to both
         try match.incrementPoints(for: side1)
@@ -91,36 +96,45 @@ struct TestPoints {
         #expect(game.whoIsWinning == side2)
     }
 
-    @Test("Roll over to next game")
-    func rollToNextGame() throws {
+    @Test("Roll over to next game", arguments: [false, true])
+    func rollToNextGame(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-
-        try match.incrementPoints(for: side1)
-        try match.incrementPoints(for: side1)
-        try match.incrementPoints(for: side1)
-        try match.incrementPoints(for: side1)
+        let side1 = useTeamB ? match.teamB : match.teamA
 
         let set = try #require(match.activeSet)
+        let previousGame = try #require(set.activeGame)
+
+        try match.incrementPoints(for: side1)
+        try match.incrementPoints(for: side1)
+        try match.incrementPoints(for: side1)
+        try match.incrementPoints(for: side1)
+
+        let nextGame = try #require(set.activeGame)
 
         #expect((set.teamAGamesWon + set.teamBGamesWon) == 1)
+        #expect(set.gamesWon(by: side1) == 1)
+        #expect(previousGame.winner?.id == side1.id)
+        #expect(nextGame.id != previousGame.id)
+        #expect(nextGame.points.allSatisfy { $0.points == 0 })
+        #expect(match.activeSet?.id == set.id)
     }
 
-    @Test("Don't roll over to next game on tie")
-    func dontRollToNextGameOnTie() throws {
+    @Test("Don't roll over to next game on tie", arguments: [false, true])
+    func dontRollToNextGameOnTie(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-        let side2 = match.teamB
+        let side1 = useTeamB ? match.teamB : match.teamA
+        let side2 = useTeamB ? match.teamA : match.teamB
+        let originalGame = try #require(match.activeSet?.activeGame)
 
         try match.incrementPoints(for: side1)
         try match.incrementPoints(for: side2)
@@ -141,18 +155,20 @@ struct TestPoints {
         let set = try #require(match.activeSet)
 
         #expect((set.teamAGamesWon + set.teamBGamesWon) == 0)
+        #expect(set.activeGame?.id == originalGame.id)
     }
 
-    @Test("Roll over when scoring on advantage")
-    func rollWhenScoringOnAdvantage() throws {
+    @Test("Roll over when scoring on advantage", arguments: [false, true])
+    func rollWhenScoringOnAdvantage(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-        let side2 = match.teamB
+        let side1 = useTeamB ? match.teamB : match.teamA
+        let side2 = useTeamB ? match.teamA : match.teamB
+        let originalGame = try #require(match.activeSet?.activeGame)
 
         let set = try #require(match.activeSet)
 
@@ -172,23 +188,30 @@ struct TestPoints {
         // Shouldn't roll over
         try match.incrementPoints(for: side1)
         #expect((set.teamAGamesWon + set.teamBGamesWon) == 0)
+        #expect(set.activeGame?.id == originalGame.id)
 
         // then rolls over cuz 2 above
         try match.incrementPoints(for: side1)
 
         #expect((set.teamAGamesWon + set.teamBGamesWon) == 1)
+        #expect(set.gamesWon(by: side1) == 1)
+        #expect(set.activeGame?.id != originalGame.id)
     }
 
-    @Test("Don't roll over when scoring against advantage")
-    func DontRollWhenScoringAgainstAdvantage() throws {
+    @Test(
+        "Don't roll over when scoring against advantage",
+        arguments: [false, true]
+    )
+    func DontRollWhenScoringAgainstAdvantage(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-        let side2 = match.teamB
+        let side1 = useTeamB ? match.teamB : match.teamA
+        let side2 = useTeamB ? match.teamA : match.teamB
+        let originalGame = try #require(match.activeSet?.activeGame)
 
         let set = try #require(match.activeSet)
 
@@ -208,23 +231,27 @@ struct TestPoints {
         // Shouldn't roll over
         try match.incrementPoints(for: side1)
         #expect((set.teamAGamesWon + set.teamBGamesWon) == 0)
+        #expect(set.activeGame?.id == originalGame.id)
 
         // still shouldn't roll over because tie
         try match.incrementPoints(for: side2)
 
         #expect((set.teamAGamesWon + set.teamBGamesWon) == 0)
+        #expect(set.activeGame?.id == originalGame.id)
     }
 
-    @Test("Roll over to next set when a side wins 6 games")
-    func rollSetOnSixGames() throws {
+    @Test(
+        "Roll over to next set when a side wins 6 games",
+        arguments: [false, true]
+    )
+    func rollSetOnSixGames(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-
+        let side1 = useTeamB ? match.teamB : match.teamA
 
         let numOfPoints = 6 * 4
         for _ in 0..<numOfPoints {
@@ -235,17 +262,18 @@ struct TestPoints {
     }
 
     @Test(
-        "Don't roll over to next set when both sides wins 5 games and one scores"
+        "At 5–5, winning one game keeps the same set active",
+        arguments: [false, true]
     )
-    func dontRollSetOnGamesTiePlusOne() throws {
+    func dontRollSetOnGamesTiePlusOne(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three
         )
 
-        let side1 = match.teamA
-        let side2 = match.teamB
+        let side1 = useTeamB ? match.teamB : match.teamA
+        let side2 = useTeamB ? match.teamA : match.teamB
 
         let set = try #require(match.activeSet)
         for _ in 0..<5 {
@@ -272,24 +300,36 @@ struct TestPoints {
         #expect(match.curSetNum == 1)
     }
 
-    @Test("One of the side wins", arguments: [0, 1])
-    func oneOfTheSideWins(side: Int) throws {
+    @Test(
+        "One of the side wins",
+        arguments: [
+            (0, MatchSetQuantity.three), (1, .three), (0, .five), (1, .five),
+        ],
+        [false, true]
+    )
+    func oneOfTheSideWins(scenario: (Int, MatchSetQuantity), tieBreaker: Bool)
+        throws
+    {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
-            setQuantity: .three
+            setQuantity: scenario.1,
+            tieBreaker: tieBreaker
         )
 
-        let winningSide = side == 0 ? match.teamA : match.teamB
-        for _ in 1...(2 * 6 * 4) {
+        let winningSide = scenario.0 == 0 ? match.teamA : match.teamB
+        for _ in 1...((scenario.1.rawValue / 2 + 1) * 6 * 4) {
             try match.incrementPoints(for: winningSide)
         }
 
         #expect(match.winner != nil)
         #expect(match.winner == winningSide)
+        #expect(match.status == .completed)
+        print(match.curSetNum)
+        #expect(match.isEnd)
     }
 
-    @Test("Return right number of points of game on match model")
+    @Test("Active game stores the exact points for each side")
     func returnRightNumberOfPointsOnGame() throws {
         let match = try Match(
             players: TestPoints.players,
@@ -305,20 +345,31 @@ struct TestPoints {
 
         try match.incrementPoints(for: side2)
 
-        #expect(match.activeSet?.activeGame?.points.first { $0.matchSide.id == side1.id }?.points == 2)
-        #expect(match.activeSet?.activeGame?.points.first { $0.matchSide.id == side2.id }?.points == 1)
+        #expect(
+            match.activeSet?.activeGame?.points.first {
+                $0.matchSide.id == side1.id
+            }?.points == 2
+        )
+        #expect(
+            match.activeSet?.activeGame?.points.first {
+                $0.matchSide.id == side2.id
+            }?.points == 1
+        )
     }
 
-    @Test("Without a tie break, 6–5 continues and 7–5 wins the set")
-    func advantageSetNeedsTwoGameLead() throws {
+    @Test(
+        "Without a tie break, 6–5 continues and 7–5 wins the set",
+        arguments: [false, true]
+    )
+    func advantageSetNeedsTwoGameLead(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three,
             tieBreaker: false
         )
-        let first = match.teamA
-        let second = match.teamB
+        let first = useTeamB ? match.teamB : match.teamA
+        let second = useTeamB ? match.teamA : match.teamB
         let set = try #require(match.activeSet)
 
         for _ in 0..<5 {
@@ -337,16 +388,16 @@ struct TestPoints {
         #expect(match.curSetNum == 2)
     }
 
-    @Test("At 6–6, a tie break decides the set 7–6")
-    func tieBreakDecidesSet() throws {
+    @Test("At 6–6, a tie break decides the set 7–6", arguments: [false, true])
+    func tieBreakDecidesSet(useTeamB: Bool) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
             setQuantity: .three,
             tieBreaker: true
         )
-        let first = match.teamA
-        let second = match.teamB
+        let first = useTeamB ? match.teamB : match.teamA
+        let second = useTeamB ? match.teamA : match.teamB
         let set = try #require(match.activeSet)
 
         for _ in 0..<6 {
@@ -364,42 +415,63 @@ struct TestPoints {
         #expect(match.curSetNum == 2)
     }
 
-    @Test("Deciding set stays playable")
-    func decidingSetStaysPlayable() throws {
+    @Test(
+        "Deciding set stays playable",
+        arguments: [MatchSetQuantity.three, .five],
+        [false, true]
+    )
+    func decidingSetStaysPlayable(
+        setQuantity: MatchSetQuantity,
+        tieBreaker: Bool
+    ) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
-            setQuantity: .three,
-            tieBreaker: true
+            setQuantity: setQuantity,
+            tieBreaker: tieBreaker
         )
         let first = match.teamA
         let second = match.teamB
 
-        for _ in 0..<(6 * 4) {
-            try match.incrementPoints(for: first)
+        for _ in 0..<(setQuantity.rawValue / 2) {
+            for _ in 0..<(6 * 4) {
+                try match.incrementPoints(for: first)
+            }
+            for _ in 0..<(6 * 4) {
+                try match.incrementPoints(for: second)
+            }
         }
 
-        for _ in 0..<(6 * 4) {
-            try match.incrementPoints(for: second)
-        }
-
-        try match.incrementPoints(for: first)
-
-        #expect(match.curSetNum == 3)
+        #expect(match.curSetNum == setQuantity.rawValue)
+        #expect(match.winner == nil)
         #expect(match.isEnd == false)
         #expect(match.status == .inProgress)
-        #expect(match.activeSet?.activeGame?.points.first { $0.matchSide.id == first.id }?.points == 1)
+
+        try match.incrementPoints(for: first)
+        #expect(
+            match.activeSet?.activeGame?.points.first {
+                $0.matchSide.id == first.id
+            }?.points == 1
+        )
     }
 
-    @Test("Can't increment match after it has finished")
-    func cantIncrementMatchAfterFinish() throws {
+    @Test(
+        "Can't increment match after it has finished",
+        arguments: [MatchSetQuantity.three, .five],
+        [false, true]
+    )
+    func cantIncrementMatchAfterFinish(
+        setQuantity: MatchSetQuantity,
+        tieBreaker: Bool
+    ) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
-            setQuantity: .three
+            setQuantity: setQuantity,
+            tieBreaker: tieBreaker
         )
 
-        for _ in 1...(2 * 6 * 4) {
+        for _ in 1...((setQuantity.rawValue / 2 + 1) * 6 * 4) {
             try match.incrementPoints(for: match.teamA)
         }
 
@@ -412,15 +484,23 @@ struct TestPoints {
 
     }
 
-    @Test("Can't decrement match after it has finished")
-    func cantDecrementMatchAfterFinish() throws {
+    @Test(
+        "Can't decrement match after it has finished",
+        arguments: [MatchSetQuantity.three, .five],
+        [false, true]
+    )
+    func cantDecrementMatchAfterFinish(
+        setQuantity: MatchSetQuantity,
+        tieBreaker: Bool
+    ) throws {
         let match = try Match(
             players: TestPoints.players,
             playerQuantity: .singles,
-            setQuantity: .three
+            setQuantity: setQuantity,
+            tieBreaker: tieBreaker
         )
 
-        for _ in 1...(2 * 6 * 4) {
+        for _ in 1...((setQuantity.rawValue / 2 + 1) * 6 * 4) {
             try match.incrementPoints(for: match.teamA)
         }
 

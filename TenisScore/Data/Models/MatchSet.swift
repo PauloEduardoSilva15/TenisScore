@@ -14,16 +14,28 @@ class MatchSet {
     @Attribute(.unique)
     var id: UUID = UUID()
 
+    /// Team A
     private(set) var teamA: MatchSide
+    
+    /// Team B
     private(set) var teamB: MatchSide
 
+    /// How many games team A won
     private(set) var teamAGamesWon: Int = 0
+    
+    /// How many games team B won
     private(set) var teamBGamesWon: Int = 0
+    
+    /// ID of the last game that was counted
     private var lastCountedGameID: UUID?
 
+    /// Active game
     var activeGame: Game?
+    
+    /// If we are using tiebreaker
     var usesTieBreaker: Bool
 
+    /// If this set has ended
     var isEnd: Bool { winner != nil }
 
     /// Completed games won by each side.
@@ -65,6 +77,7 @@ class MatchSet {
         self.activeGame = Game(matchSides: matchSides, whoServes: whoServes)
     }
 
+    /// How many games has won by side
     func gamesWon(by side: MatchSide) -> Int {
         if side.id == teamA.id { return teamAGamesWon }
         if side.id == teamB.id { return teamBGamesWon }
@@ -87,6 +100,7 @@ class MatchSet {
         lastCountedGameID = game.id
     }
 
+    /// Start next game
     func startNextGame() throws {
         guard let currentGame = activeGame, currentGame.isEnd else {
             throw MatchSetError.currentGameNotFinished
@@ -102,6 +116,7 @@ class MatchSet {
     }
 }
 
+/// Errors for MatchSet
 extension MatchSet {
     enum MatchSetError: String, Error {
         case currentGameNotFinished = "The current game has not finished yet!"
