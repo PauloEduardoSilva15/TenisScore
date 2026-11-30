@@ -31,40 +31,28 @@ class Match {
     /// Quantity of sets in this match, options are `.three` or `.five`
     var setQuantity: MatchSetQuantity
 
-    /// Both sides of the match
-    var sides: [MatchSide]
+    var teamA: MatchSide
+    var teamB: MatchSide
 
-    /// All sets of the current match
-    var sets: [MatchSet]
+    var activeSet: MatchSet?
+    
+    private(set) var teamASetsWon: Int = 0
+    private(set) var teamBSetsWon: Int = 0
 
-    /// Current set of this match
-    var curSet: MatchSet {
-        return sets[curSetIndex]
+    /// Completed sets won by each side.
+    var setsPerTeam: [MatchSide: Int] {
+        [teamA: teamASetsWon, teamB: teamBSetsWon]
     }
 
-    /// Currrent set index in `sets` array
-    var curSetIndex: Int {
-        self.sets.count {
-            $0.isEnd
-        }
-    }
+    /// Number of current set
+    var curSetNum: Int {
 
-    /// Current amount of points of game per side
-    var curGamePointPerSide: [MatchSide: Int] {
-        var tmpDict: [MatchSide: Int] = [:]
-
-        for game in curSet.games {
-            for pointSide in game.points {
-                tmpDict[pointSide.matchSide] = pointSide.points
-            }
-        }
-
-        return tmpDict
+        return teamASetsWon + teamBSetsWon + 1
     }
 
     /// Checks if this match has ended
     var isEnd: Bool {
-        if sets.count == setQuantity.rawValue {
+        if curSetNum == setQuantity.rawValue {
             if !tieBreaker {
                 status = .completed
                 return true
@@ -78,11 +66,8 @@ class Match {
     /// Show who is winning this match by number of sets
     var whoIsWinning: MatchSide {
 
-        let first = setsWon(by: sides[0])
-        let second = setsWon(by: sides[1])
-
         // dont care if it is equal
-        return first > second ? sides[0] : sides[1]
+        return setsPerTeam[teamA] ?? 0 > setsPerTeam[teamB] ?? 0 ? teamA : teamB
 
     }
 
@@ -90,9 +75,10 @@ class Match {
     var winner: MatchSide? {
         let setsNeeded = setQuantity.rawValue / 2 + 1
 
-        return sides.first { setsWon(by: $0) >= setsNeeded }
+        return setsPerTeam.first {
+            $0.value >= setsNeeded
+        }?.key
     }
-
     /// Initiates a new match, ready to play
     init(
         players: [Player],
@@ -111,29 +97,23 @@ class Match {
         let sides = try MatchSide.makeSides(
             teamNames: teamNames,
             players: players,
-            playerQuantity: playerQuantity
+            playerQuantity: playerQuantity,
+            randomizePlayers: randomizePlayers
         )
 
-        self.sides = sides
-        self.sets = [
-            MatchSet(
-                matchSides: sides,
-                useTieBreaker: tieBreaker,
-                whoServes: sides.randomElement()!.players.randomElement()!
-            )
-        ]
+        self.teamA = sides[0]
+        self.teamB = sides[1]
+        self.activeSet = MatchSet(matchSides: sides, useTieBreaker: tieBreaker)
     }
 
     /// Number of completed sets won by a side.
     func setsWon(by side: MatchSide) -> Int {
-        sets.filter { $0.winner?.id == side.id }.count
+        return setsPerTeam[side] ?? 0
     }
 
     /// Internal function to start a new set on this match
     private func startNextSet() {
-        sets.append(
-            MatchSet(matchSides: sides, useTieBreaker: tieBreaker)
-        )
+        activeSet = MatchSet(matchSides: [teamA, teamB], useTieBreaker: tieBreaker)
     }
 
     /// Internal function to start the next game on this match
@@ -147,8 +127,8 @@ class Match {
 
     private func activeSetAndGame() throws -> (MatchSet, Game) {
         guard status == .inProgress, winner == nil,
-            let set = sets.last, !set.isEnd,
-            let game = set.games.last, !game.isEnd
+            let set = activeSet, !set.isEnd,
+            let game = set.activeGame, !game.isEnd
         else { throw MatchError.matchFinished }
         return (set, game)
     }
@@ -160,7 +140,13 @@ class Match {
 
         guard game.winner != nil else { return }
 
-        if set.winner != nil {
+        set.recordCompletedGame()
+        if let setWinner = set.winner {
+            if setWinner.id == teamA.id {
+                teamASetsWon += 1
+            } else {
+                teamBSetsWon += 1
+            }
             if winner != nil {
                 status = .completed
             } else {
@@ -201,7 +187,7 @@ enum MatchPlayerQuantity: Int, Codable, CaseIterable, Identifiable {
 
     /// Two players per side
     case pairs = 2
-    
+
     /// To conform to Identifiable protocol
     var id: Self { self }
 
@@ -223,7 +209,7 @@ enum MatchSetQuantity: Int, Codable, CaseIterable, Identifiable {
 
     /// Best of five sets
     case five = 5
-    
+
     /// To conform to Identifiable protocol
     var id: Self { self }
 
@@ -238,4 +224,3 @@ enum MatchSetQuantity: Int, Codable, CaseIterable, Identifiable {
         }
     }
 }
-

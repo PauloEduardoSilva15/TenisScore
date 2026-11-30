@@ -21,11 +21,11 @@ struct MatchResumeView: View {
                     .padding(.top, 24)
 
                 HStack(spacing: 16) {
-                    ScoreTeamCard(side: match.sides[0], teamColor: .blue)
+                    ScoreTeamCard(side: match.teamA, teamColor: .blue)
                         .aspectRatio(1, contentMode: .fit)
                         .padding()
                     
-                    ScoreTeamCard(side: match.sides[1], teamColor: .red)
+                    ScoreTeamCard(side: match.teamB, teamColor: .red)
                         .aspectRatio(1, contentMode: .fit)
                         .padding()
                 }
@@ -37,12 +37,13 @@ struct MatchResumeView: View {
 
                 Text("Primeiro Game")
 
-                ServeTextCapsule(
-                    match.curSet.curGame.whoServes.name,
-                    teamColor: match.sides.first {
-                        $0.players.contains { $0.id == match.curSet.curGame.whoServes.id }
-                    }?.id == match.sides.first?.id ? .team1 : .team2
-                )
+                if let server = match.activeSet?.activeGame?.whoServes {
+                    ServeTextCapsule(
+                        server.name,
+                        teamColor: match.teamA.players.contains { $0.id == server.id }
+                            ? .team1 : .team2
+                    )
+                }
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))
