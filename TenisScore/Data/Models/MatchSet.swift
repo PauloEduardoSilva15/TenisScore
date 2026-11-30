@@ -16,22 +16,22 @@ class MatchSet {
 
     /// Team A
     private(set) var teamA: MatchSide
-    
+
     /// Team B
     private(set) var teamB: MatchSide
 
     /// How many games team A won
     private(set) var teamAGamesWon: Int = 0
-    
+
     /// How many games team B won
     private(set) var teamBGamesWon: Int = 0
-    
+
     /// ID of the last game that was counted
     private var lastCountedGameID: UUID?
 
     /// Active game
     var activeGame: Game?
-    
+
     /// If we are using tiebreaker
     var usesTieBreaker: Bool
 
@@ -63,14 +63,14 @@ class MatchSet {
         if teamAGamesWon == teamBGamesWon { return nil }
         return teamAGamesWon > teamBGamesWon ? teamA : teamB
     }
-    
+
     /// Number of current game
     var curGameNum: Int {
         teamAGamesWon + teamBGamesWon + 1
     }
 
-
-    init(matchSides: [MatchSide], useTieBreaker: Bool, whoServes: Player? = nil) {
+    init(matchSides: [MatchSide], useTieBreaker: Bool, whoServes: Player? = nil)
+    {
         self.teamA = matchSides[0]
         self.teamB = matchSides[1]
         self.usesTieBreaker = useTieBreaker
@@ -87,8 +87,9 @@ class MatchSet {
     /// Counts a finished game once, before checking the set winner.
     func recordCompletedGame() {
         guard let game = activeGame,
-              game.id != lastCountedGameID,
-              let winningSide = game.winner else { return }
+            game.id != lastCountedGameID,
+            let winningSide = game.winner
+        else { return }
 
         if winningSide.id == teamA.id {
             teamAGamesWon += 1
@@ -111,7 +112,8 @@ class MatchSet {
             throw MatchSetError.setAlreadyFinished
         }
 
-        let isTieBreak = usesTieBreaker && teamAGamesWon == 6 && teamBGamesWon == 6
+        let isTieBreak =
+            usesTieBreaker && teamAGamesWon == 6 && teamBGamesWon == 6
         activeGame = Game(matchSides: [teamA, teamB], isImTieBreak: isTieBreak)
     }
 }

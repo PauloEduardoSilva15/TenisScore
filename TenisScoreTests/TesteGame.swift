@@ -13,7 +13,6 @@ struct TestGame {
     enum PointLookup: CaseIterable {
         case side
         case id
-        case name
     }
 
     private func makeGame(tieBreak: Bool = false) throws -> Game {
@@ -76,7 +75,7 @@ struct TestGame {
         game.points[leadingIndex].points = scores.0
         game.points[1 - leadingIndex].points = scores.1
 
-        #expect(game.whoIsWinning.id == leading.matchSide.id)
+        #expect(game.whoIsWinning?.id == leading.matchSide.id)
         #expect(game.winner == nil)
     }
 
@@ -93,8 +92,6 @@ struct TestGame {
             game.incrementPoint(for: selected.matchSide)
         case .id:
             game.incrementPoint(sideId: selected.matchSide.id)
-        case .name:
-            game.incrementPoint(sideName: selected.matchSide.name)
         }
 
         #expect(selected.points == 2)
@@ -119,8 +116,6 @@ struct TestGame {
             game.decrementPoint(for: selected.matchSide)
         case .id:
             game.decrementPoint(sideId: selected.matchSide.id)
-        case .name:
-            game.decrementPoint(sideName: selected.matchSide.name)
         }
 
         #expect(selected.points == max(0, initialPoints - 1))

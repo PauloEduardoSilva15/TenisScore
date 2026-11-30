@@ -66,7 +66,7 @@ struct TestPoints {
         #expect(
             game.points.first { $0.matchSide.id == side1.id }?.points == howMany
         )
-        #expect(game.whoIsWinning.id == side1.id)
+        #expect(game.whoIsWinning?.id == side1.id)
     }
 
     @Test("Remove points from a match", arguments: [false, true])

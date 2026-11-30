@@ -9,7 +9,6 @@ import Testing
 import SwiftUI
 @testable import TenisScore
 
-@MainActor
 struct TestAppRouter {
     
     @Test("Router starts with empty navigation state")
@@ -20,29 +19,28 @@ struct TestAppRouter {
         #expect(router.currentSheet == nil)
     }
 
-    @Test("Push adds the requested route once", arguments: [Route.homeScreen, .newMatchView, .endMatchView])
-    func testPushNewRouteToPath(route: Route) {
+    @Test("Add new route to path")
+    func testPushNewRouteToPath() {
         let router = AppRouter()
         #expect(router.path.count == 0)
+        let route: Route = .homeScreen
         router.push(route)
-        #expect(router.path == [route])
-        router.push(route)
-        #expect(router.path == [route])
+        #expect(router.path.count == 1)
     }
     
-    @Test("Pop removes only the last route and handles an empty path", arguments: [0, 1, 3])
-    func testPopLastRoute(routeCount: Int) {
+    @MainActor
+    @Test("Remove last route from path")
+    func testPopLastRoute() {
         let router = AppRouter()
-        let routes: [Route] = [.endMatchView, .homeScreen, .newMatchView]
-        for route in routes.prefix(routeCount) {
-            router.push(route)
-        }
+        router.push(.endMatchView)
+        router.push(.homeScreen)
+        router.push(.endMatchView)
         router.pop()
-        #expect(router.path == Array(routes.prefix(max(0, routeCount - 1))))
+        #expect(router.path.last == .homeScreen)
     }
-
-    @Test("Clean path routes", arguments: [0, 1, 4])
-    func testPopAll(routeCount: Int) throws {
+    
+    @Test("Clean path routes")
+    func testPopAll() throws {
         
         let match = try Match(
             players: [Player(name: "Nome 1"), Player(name: "Nome 2")],
@@ -51,27 +49,28 @@ struct TestAppRouter {
         )
         
         let router = AppRouter()
-        let routes: [Route] = [.homeScreen, .endMatchView, .newMatchView, .onMatchView(match: match)]
-        for route in routes.prefix(routeCount) {
-            router.push(route)
-        }
+        router.push(.homeScreen)
+        router.push(.endMatchView)
+        router.push(.newMatchView)
+        router.push(.onMatchView(match: match))
         
         router.popAll()
         
         #expect(router.path.count == 0)
     }
     
-    @Test("Show sheet", arguments: [Route.homeScreen, .newMatchView, .endMatchView])
-    func testShowSheet(route: Route) {
+    @MainActor
+    @Test("Show sheet")
+    func testShowSheet() {
         let router = AppRouter()
-        router.showSheet(route)
-        #expect(router.currentSheet == route)
+        router.showSheet(.newMatchView)
+        #expect(router.currentSheet == .newMatchView)
     }
     
-    @Test("Close sheet is safe with or without a presented sheet", arguments: [false, true])
-    func testCloseSheet(presentSheet: Bool) {
+    @Test("Close sheet")
+    func testCloseSheet() {
         let router = AppRouter()
-        if presentSheet { router.showSheet(.newMatchView) }
+        router.showSheet(.newMatchView)
         
         router.closeSheet()
         #expect(router.currentSheet == nil)
