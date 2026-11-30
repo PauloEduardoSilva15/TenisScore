@@ -28,14 +28,8 @@ struct OnMatchView: View {
                         side: match.teamA,
                         match: match,
                         teamColor: .team1,
-                        matchWin: {
-                            router.push(.endMatchView(match: match, type: .match))
-                        },
-                        setWin: {
-                            router.push(.endMatchView(match: match, type: .set))
-                        },
-                        gameWin: {
-                            router.push(.endMatchView(match: match, type: .game))
+                        onWin: { result in
+                            router.push(.endMatchView(match: match, result: result))
                         }
                     )
 
@@ -43,14 +37,8 @@ struct OnMatchView: View {
                         side: match.teamB,
                         match: match,
                         teamColor: .team2,
-                        matchWin: {
-                            router.push(.endMatchView(match: match, type: .match))
-                        },
-                        setWin: {
-                            router.push(.endMatchView(match: match, type: .set))
-                        },
-                        gameWin: {
-                            router.push(.endMatchView(match: match, type: .game))
+                        onWin: { result in
+                            router.push(.endMatchView(match: match, result: result))
                         }
                     )
                 }

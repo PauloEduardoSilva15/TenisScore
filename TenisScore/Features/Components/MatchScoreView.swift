@@ -16,9 +16,7 @@ struct MatchScoreView: View {
     
     @State private var showScoringError = false
     
-    let matchWin: () -> Void
-    let setWin: () -> Void
-    let gameWin: () -> Void
+    let onWin: (ScoringResult) -> Void
 
     private var currentPoints: Int {
         match.activeSet?.activeGame?.points.first {
@@ -77,20 +75,11 @@ struct MatchScoreView: View {
 
                 Spacer()
                 Button {
-                    guard !match.isEnd,
-                          let scoredSet = match.activeSet,
-                          let scoredGame = scoredSet.activeGame
-                    else { return }
+                    guard !match.isEnd else { return }
 
                     do {
-                        try match.incrementPoints(for: side)
-
-                        if match.isEnd {
-                            matchWin()
-                        } else if scoredSet.isEnd {
-                            setWin()
-                        } else if scoredGame.isEnd {
-                            gameWin()
+                        if let result = try match.incrementPoints(for: side) {
+                            onWin(result)
                         }
                     } catch {
                         showScoringError = true

@@ -16,7 +16,7 @@ enum Route: Hashable {
     case homeScreen
     case newMatchView
     case onMatchView(match: Match)
-    case endMatchView(match: Match, type: GameOrSet)
+    case endMatchView(match: Match, result: ScoringResult)
     case resumeMatchView(match: Match)
 }
 

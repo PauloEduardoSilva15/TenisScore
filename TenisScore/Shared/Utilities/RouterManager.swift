@@ -37,8 +37,8 @@ struct RouterManager: View {
         case .onMatchView(let match):
             OnMatchView(match: match)
             
-        case .endMatchView(let match, let type):
-            EndMatchView(match: match, type: type)
+        case .endMatchView(let match, let result):
+            EndMatchView(match: match, result: result)
             
         case .resumeMatchView(let match):
             MatchResumeView(match: match)
