@@ -44,7 +44,7 @@ private func makePreviewMatch() -> Match {
     // Finishes the initial game. Match then starts a second game in the same set.
     
     for _ in 0...8{
-        try! match.incrementPoints(for: match.sides[0])
+        try! match.incrementPoints(for: match.teamA)
     }
     
     return match
