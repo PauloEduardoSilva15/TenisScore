@@ -30,11 +30,16 @@ struct TestAppRouter {
     
     @MainActor
     @Test("Remove last route from path")
-    func testPopLastRoute() {
+    func testPopLastRoute() throws {
+        let match = try Match(
+            players: [Player(name: "Nome 1"), Player(name: "Nome 2")],
+            playerQuantity: .singles,
+            setQuantity: .three
+        )
         let router = AppRouter()
-        router.push(.endMatchView)
+        router.push(.endMatchView(match: match))
         router.push(.homeScreen)
-        router.push(.endMatchView)
+        router.push(.endMatchView(match: match))
         router.pop()
         #expect(router.path.last == .homeScreen)
     }
@@ -50,7 +55,7 @@ struct TestAppRouter {
         
         let router = AppRouter()
         router.push(.homeScreen)
-        router.push(.endMatchView)
+        router.push(.endMatchView(match: match))
         router.push(.newMatchView)
         router.push(.onMatchView(match: match))
         
