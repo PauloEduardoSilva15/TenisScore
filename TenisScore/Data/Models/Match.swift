@@ -33,16 +33,16 @@ class Match {
 
     /// Team A
     var teamA: MatchSide
-    
+
     /// Team B
     var teamB: MatchSide
 
     /// What is the active set at the moment
     var activeSet: MatchSet?
-    
+
     /// How many sets team A won
     private(set) var teamASetsWon: Int = 0
-    
+
     /// How many sets team B won
     private(set) var teamBSetsWon: Int = 0
 
@@ -78,7 +78,7 @@ class Match {
             $0.value >= setsNeeded
         }?.key
     }
-    
+
     /// Initiates a new match, ready to play
     init(
         players: [Player],
@@ -113,7 +113,10 @@ class Match {
 
     /// Internal function to start a new set on this match
     private func startNextSet() {
-        activeSet = MatchSet(matchSides: [teamA, teamB], useTieBreaker: tieBreaker)
+        activeSet = MatchSet(
+            matchSides: [teamA, teamB],
+            useTieBreaker: tieBreaker
+        )
     }
 
     /// Internal function to start the next game on this match
