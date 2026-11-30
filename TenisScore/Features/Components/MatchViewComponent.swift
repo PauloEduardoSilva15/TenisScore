@@ -13,7 +13,7 @@ struct MatchViewComponent: View {
 
     var body: some View {
         let side = match.winner ?? match.teamA
-        let teamColor = Color(side.id == match.teamA.id ? "Team1" : "Team2")
+        let teamColor = Color(side.colorName)
 
         HStack(alignment: .center, spacing: 16) {
             VStack(spacing: 0) {

@@ -11,8 +11,14 @@ struct MatchScoreView: View {
     let side: MatchSide
     let match: Match
     let teamColor: Color
+    
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
+    
     @State private var showScoringError = false
+    
+    let matchWin: () -> Void
+    let setWin: () -> Void
+    let gameWin: () -> Void
 
     private var currentPoints: Int {
         match.activeSet?.activeGame?.points.first {
@@ -71,9 +77,21 @@ struct MatchScoreView: View {
 
                 Spacer()
                 Button {
-                    guard !match.isEnd else { return }
+                    guard !match.isEnd,
+                          let scoredSet = match.activeSet,
+                          let scoredGame = scoredSet.activeGame
+                    else { return }
+
                     do {
                         try match.incrementPoints(for: side)
+
+                        if match.isEnd {
+                            matchWin()
+                        } else if scoredSet.isEnd {
+                            setWin()
+                        } else if scoredGame.isEnd {
+                            gameWin()
+                        }
                     } catch {
                         showScoringError = true
                     }

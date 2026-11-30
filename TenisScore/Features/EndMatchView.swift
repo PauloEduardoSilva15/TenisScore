@@ -10,13 +10,16 @@ import SwiftUI
 struct EndMatchView: View {
     @Environment(AppRouter.self) private var router
     let match: Match
+    
+    let type: GameOrSet
+    
     var body: some View {
         
         ZStack{
                 AppBackgroundImg(Image("AppBackgroundImg"))
                 
                 VStack(spacing: 250){
-                    WinnerCardView(match: match, type: .match)
+                    WinnerCardView(match: match, type: type)
                     ConfirmButton("Voltar para o começo"){
                         router.popAll()
                     }
@@ -51,6 +54,6 @@ private func makePreviewMatch() -> Match {
 }
 
 #Preview {
-    EndMatchView(match: makePreviewMatch())
+    EndMatchView(match: makePreviewMatch(), type: .set)
         .environment(AppRouter())
 }

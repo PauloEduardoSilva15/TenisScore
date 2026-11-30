@@ -10,12 +10,6 @@ import SwiftUI
 struct WinnerCardView: View {
     let match: Match
 
-    enum GameOrSet {
-        case game
-        case set
-        case match
-    }
-
     let type: GameOrSet
 
     var typeText: String {
@@ -98,6 +92,12 @@ private func makePreviewMatch() -> Match {
     }
 
     return match
+}
+
+enum GameOrSet {
+    case game
+    case set
+    case match
 }
 
 #Preview {
