@@ -12,7 +12,13 @@ struct MatchScoreView: View {
     let match: Match
     let teamColor: Color
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
-    
+
+    private var currentPoints: Int {
+        match.activeSet?.activeGame?.points.first {
+            $0.matchSide.id == side.id
+        }?.points ?? 0
+    }
+
     var body: some View {
         VStack {
             VStack {
@@ -21,7 +27,7 @@ struct MatchScoreView: View {
                     .font(.callout)
                     .fontWeight(.semibold)
                 Text(
-                    match.curGamePointPerSide[side]!,
+                    currentPoints,
                     format: .number
                 )
                 .font(
@@ -31,7 +37,7 @@ struct MatchScoreView: View {
                         design: .default
                     )
                 )
-                
+
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,7 +50,7 @@ struct MatchScoreView: View {
                 .regular.tint(teamColor),
                 in: .rect(cornerRadius: 30)
             )
-            
+
             HStack {
                 Spacer()
                 Button {
@@ -56,7 +62,7 @@ struct MatchScoreView: View {
                         )
                 }
                 Spacer()
-                
+
                 Spacer()
                 Button {
                     try? match.incrementPoints(for: side)
@@ -70,7 +76,7 @@ struct MatchScoreView: View {
             }
             .padding(8)
             .glassEffect(.regular, in: .capsule)
-            
+
         }
     }
 }
