@@ -46,13 +46,12 @@ struct WinnerCardView: View {
             Text(typeText)
                 .font(.subheadline)
             HStack {
-                Image(systemName: "trophy.fill")
-                    .foregroundStyle(.yellow)
                 Text("Vitória de \(winnerName)")
                     .bold()
                     .font(.title2)
-                Image(systemName: "trophy.fill")
-                    .foregroundStyle(.yellow)
+                
+                Image(systemName: "tennisball.fill")
+
             }
 
             if type != .match {
@@ -94,7 +93,7 @@ private func makePreviewMatch() -> Match {
 
     // Finishes the initial game. Match then starts a second game in the same set.
 
-    for _ in 0...8 {
+    for _ in 0...47 {
         try! match.incrementPoints(for: match.teamA)
     }
 
@@ -104,7 +103,7 @@ private func makePreviewMatch() -> Match {
 #Preview {
     ZStack {
         AppBackgroundImg(Image("AppBackgroundImg"))
-        WinnerCardView(match: makePreviewMatch(), type: .game)
+        WinnerCardView(match: makePreviewMatch(), type: .match)
     }
 
 }
