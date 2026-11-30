@@ -512,4 +512,51 @@ struct TestPoints {
         }
 
     }
+
+    @Test(
+        "Best of five remains playable at 2–0 and ends at 3–0",
+        arguments: [false, true],
+        [false, true]
+    )
+    func winStraight(useTeamB: Bool, tieBreaker: Bool) throws {
+        let match = try Match(
+            players: TestPoints.players,
+            playerQuantity: .singles,
+            setQuantity: .five,
+            tieBreaker: tieBreaker
+        )
+        let winningSide = useTeamB ? match.teamB : match.teamA
+        let losingSide = useTeamB ? match.teamA : match.teamB
+
+        for _ in 0..<(2 * 6 * 4) {
+            try match.incrementPoints(for: winningSide)
+        }
+
+        #expect(match.setsWon(by: winningSide) == 2)
+        #expect(match.setsWon(by: losingSide) == 0)
+        #expect(match.curSetNum == 3)
+        #expect(!match.isEnd)
+        #expect(match.status == .inProgress)
+        let thirdSet = try #require(match.activeSet)
+        let firstGame = try #require(thirdSet.activeGame)
+        #expect(firstGame.points.allSatisfy { $0.points == 0 })
+
+        try match.incrementPoints(for: winningSide)
+        #expect(match.activeSet?.id == thirdSet.id)
+        #expect(thirdSet.activeGame?.id == firstGame.id)
+        #expect(firstGame.points.first { $0.matchSide.id == winningSide.id }?.points == 1)
+
+        for _ in 1..<(6 * 4) {
+            try match.incrementPoints(for: winningSide)
+        }
+
+        #expect(match.setsWon(by: winningSide) == 3)
+        #expect(match.setsWon(by: losingSide) == 0)
+        #expect(match.winner?.id == winningSide.id)
+        #expect(match.isEnd)
+        #expect(match.status == .completed)
+        #expect(throws: Match.MatchError.matchFinished) {
+            try match.incrementPoints(for: winningSide)
+        }
+    }
 }

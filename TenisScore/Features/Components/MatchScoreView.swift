@@ -12,6 +12,7 @@ struct MatchScoreView: View {
     let match: Match
     let teamColor: Color
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
+    @State private var showScoringError = false
 
     private var currentPoints: Int {
         match.activeSet?.activeGame?.points.first {
@@ -54,7 +55,12 @@ struct MatchScoreView: View {
             HStack {
                 Spacer()
                 Button {
-                    try? match.decrementPoints(for: side)
+                    guard !match.isEnd else { return }
+                    do {
+                        try match.decrementPoints(for: side)
+                    } catch {
+                        showScoringError = true
+                    }
                 } label: {
                     Image(systemName: "minus")
                         .foregroundStyle(
@@ -65,7 +71,12 @@ struct MatchScoreView: View {
 
                 Spacer()
                 Button {
-                    try? match.incrementPoints(for: side)
+                    guard !match.isEnd else { return }
+                    do {
+                        try match.incrementPoints(for: side)
+                    } catch {
+                        showScoringError = true
+                    }
                 } label: {
                     Image(systemName: "plus")
                         .foregroundStyle(
@@ -76,7 +87,13 @@ struct MatchScoreView: View {
             }
             .padding(8)
             .glassEffect(.regular, in: .capsule)
+            .disabled(match.status != .inProgress || match.isEnd)
 
+        }
+        .alert("Não foi possível atualizar o placar", isPresented: $showScoringError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("A partida não tem um game ativo disponível para alterar a pontuação.")
         }
     }
 }
