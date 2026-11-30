@@ -108,8 +108,14 @@ extension MatchSide {
 
             } else {
                 return [
-                    MatchSide(name: teamNames[0], players: [players[0], players[1]]),
-                    MatchSide(name: teamNames[1], players: [players[2], players[3]]),
+                    MatchSide(
+                        name: teamNames[0],
+                        players: [players[0], players[1]]
+                    ),
+                    MatchSide(
+                        name: teamNames[1],
+                        players: [players[2], players[3]]
+                    ),
                 ]
             }
         }
