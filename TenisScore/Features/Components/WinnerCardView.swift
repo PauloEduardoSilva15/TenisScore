@@ -23,9 +23,9 @@ struct WinnerCardView: View {
         case .match:
             return "Fim da Partida"
         case .game:
-            return "Fim do \(match.curSet.curGameIndex+1)º Game"
+            return "Fim do \(match.activeSet?.curGameNum ?? 1)º Game"
         case .set:
-            return "Fim do \(match.curSetIndex+1)º Set"
+            return "Fim do \(match.curSetNum)º Set"
         }
     }
 
@@ -34,54 +34,55 @@ struct WinnerCardView: View {
         case .match:
             return match.winner?.name ?? "Ninguém"
         case .game:
-            return match.curSet.games[match.curSet.curGameIndex].winner?.name ?? "Ninguém"
+            return match.activeSet?.activeGame?.winner?.name
+                ?? "Ninguém"
         case .set:
-            return match.curSet.winner?.name ?? "Ninguém"
+            return match.activeSet?.winner?.name ?? "Ninguém"
         }
     }
 
     var body: some View {
-        LiquidGlassCard {
-            VStack(spacing: 18) {
-                Text(typeText)
-                    .font(.subheadline)
-                HStack{
-                    Image(systemName: "trophy.fill")
-                        .foregroundStyle(.yellow)
-                    Text("Vitória de \(winnerName)")
-                        .bold()
-                        .font(.title2)
-                    Image(systemName: "trophy.fill")
-                        .foregroundStyle(.yellow)
-                }
+        VStack(spacing: 18) {
+            Text(typeText)
+                .font(.subheadline)
+            HStack {
+                Text("Vitória de \(winnerName)")
+                    .bold()
+                    .font(.title2)
                 
-                if type != .match {
-                    Divider()
-                        .padding(.trailing)
-                        .padding(.leading)
-                    HStack(spacing: 1){
-                        Text("Próximo a sacar: \(match.curSet.curGame.whoServes.name)")
+                Image(systemName: "tennisball.fill")
+
+            }
+
+            if type != .match {
+                Divider()
+                    .padding(.trailing)
+                    .padding(.leading)
+                if let server = match.activeSet?.activeGame?.whoServes {
+                    HStack(spacing: 1) {
+                        Text("Próximo a sacar: \(server.name)")
                             .font(.headline)
                             .bold()
                         Image(systemName: "figure.tennis")
                     }
-                    if match.curSet.games.count != 1 && match.curSet.games.count % 2 == 1 {
-                        Text("Troquem o lado da quadra")
-                    }
                 }
-                
-            }.padding()
-            .frame(height: 200)
-            
-           
+                if let gameNumber = match.activeSet?.curGameNum,
+                   gameNumber != 1 && gameNumber % 2 == 1 {
+                    Text("Troquem o lado da quadra")
+                }
+            }
+
         }
+        .padding()
+        .glassEffect(.regular, in: .rect(cornerRadius: 30))
+        .frame(height: 200)
     }
 }
 
 private func makePreviewMatch() -> Match {
     let players = [
         Player(name: "Player 1"),
-        Player(name: "Player 2")
+        Player(name: "Player 2"),
     ]
     let match = try! Match(
         players: players,
@@ -89,20 +90,20 @@ private func makePreviewMatch() -> Match {
         setQuantity: .three,
         randomizePlayers: false
     )
-    
+
     // Finishes the initial game. Match then starts a second game in the same set.
-    
-    for _ in 0...8{
-        try! match.incrementPoints(for: match.sides[0])
+
+    for _ in 0...47 {
+        try! match.incrementPoints(for: match.teamA)
     }
-    
+
     return match
 }
 
 #Preview {
-    ZStack{
+    ZStack {
         AppBackgroundImg(Image("AppBackgroundImg"))
-        WinnerCardView(match: makePreviewMatch(), type: .game)
+        WinnerCardView(match: makePreviewMatch(), type: .match)
     }
-    
+
 }

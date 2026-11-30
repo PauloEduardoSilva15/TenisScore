@@ -26,74 +26,70 @@ struct NewMatchView: View {
             VStack(alignment: .leading) {
                 FormSectionTitle("Tênis")
 
-                LiquidGlassCard {
-                    HStack {
-                        Text("Número de sets")
-                            .foregroundStyle(
-                                .text
-                            )
-                        Spacer()
-                        Picker("Sets", selection: $sets) {
-                            ForEach(MatchSetQuantity.allCases) {
-                                Text($0.name)
-                                    .foregroundStyle(
-                                        .text
-                                    )
-                            }
+                HStack {
+                    Text("Número de sets")
+                        .foregroundStyle(
+                            .text
+                        )
+                    Spacer()
+                    Picker("Sets", selection: $sets) {
+                        ForEach(MatchSetQuantity.allCases) {
+                            Text($0.name)
+                                .foregroundStyle(
+                                    .text
+                                )
                         }
                     }
-                    .padding(.vertical, verticalFieldPadding)
-                    .padding(.horizontal, horizontalFieldPadding)
                 }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
                 .padding(.bottom)
 
-                LiquidGlassCard {
-                    HStack {
-                        Text("Número de jogadores")
-                            .foregroundStyle(
-                                .text
-                            )
-                        Spacer()
-                        Picker("Sets", selection: $playerQuantity) {
-                            ForEach(MatchPlayerQuantity.allCases) {
-                                Text($0.name)
-                                    .foregroundStyle(
-                                        .text
-                                    )
-                            }
+                HStack {
+                    Text("Número de jogadores")
+                        .foregroundStyle(
+                            .text
+                        )
+                    Spacer()
+                    Picker("Sets", selection: $playerQuantity) {
+                        ForEach(MatchPlayerQuantity.allCases) {
+                            Text($0.name)
+                                .foregroundStyle(
+                                    .text
+                                )
                         }
                     }
-                    .padding(.vertical, verticalFieldPadding)
-                    .padding(.horizontal, horizontalFieldPadding)
                 }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
             }
             .padding()
 
             VStack(alignment: .leading) {
                 FormSectionTitle("Jogadores")
 
-                LiquidGlassCard {
-                    VStack {
-                        PlayersSection(
-                            playerQuantity: playerQuantity,
-                            names: $names
-                        )
-                    }
+                VStack {
+                    PlayersSection(
+                        playerQuantity: playerQuantity,
+                        names: $names
+                    )
                 }
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
             }
             .padding(.horizontal)
 
             VStack(alignment: .leading) {
-                LiquidGlassCard {
-                    Toggle(isOn: $isToggle1) {
-                        Text("Sortear membros dos times")
-                            .foregroundStyle(
-                                .text
-                            )
-                    }
-                    .padding(.vertical, verticalFieldPadding)
-                    .padding(.horizontal, horizontalFieldPadding)
+                Toggle(isOn: $isToggle1) {
+                    Text("Sortear membros dos times")
+                        .foregroundStyle(
+                            .text
+                        )
                 }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
                 .padding(.bottom, 7)
 
                 Text(
@@ -105,21 +101,21 @@ struct NewMatchView: View {
             .padding()
 
             VStack(alignment: .leading) {
-                LiquidGlassCard {
-                    Toggle(isOn: $isToggle2) {
-                        Text("Saque aleatório")
-                            .foregroundStyle(
-                                .text
-                            )
-                    }
-                    .padding(.vertical, verticalFieldPadding)
-                    .padding(.horizontal, horizontalFieldPadding)
+                Toggle(isOn: $isToggle2) {
+                    Text("Saque aleatório")
+                        .foregroundStyle(
+                            .text
+                        )
                 }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
             }
             .padding(.horizontal)
 
             ConfirmButton("Iniciar partida") {
-                let playerNames = names.prefix(playerQuantity.totalPlayers).map {
+                let playerNames = names.prefix(playerQuantity.totalPlayers).map
+                {
                     $0.trimmingCharacters(in: .whitespacesAndNewlines)
                 }
                 guard playerNames.allSatisfy({ !$0.isEmpty }) else {
@@ -145,9 +141,11 @@ struct NewMatchView: View {
             AppBackgroundImg(Image(.appBackgroundImg))
         }
         .alert("Entradas inválidas", isPresented: $showInvalidInputsAlert) {
-            Button("OK", role: .cancel) { }
+            Button("OK", role: .cancel) {}
         } message: {
-            Text("Preencha o nome de todos os jogadores para iniciar a partida.")
+            Text(
+                "Preencha o nome de todos os jogadores para iniciar a partida."
+            )
         }
         .navigationTitle("Nova partida")
         .toolbarTitleDisplayMode(.inlineLarge)

@@ -25,27 +25,26 @@ struct OnMatchView: View {
 
                 HStack(spacing: 16) {
                     MatchScoreView(
-                        side: match.sides[0],
+                        side: match.teamA,
                         match: match,
                         teamColor: .team1
                     )
 
                     MatchScoreView(
-                        side: match.sides[1],
+                        side: match.teamB,
                         match: match,
                         teamColor: .team2
                     )
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                ServeTextCapsule(
-                    match.curSet.curGame.whoServes.name,
-                    teamColor: match.sides.first {
-                        $0.players.contains {
-                            $0.id == match.curSet.curGame.whoServes.id
-                        }
-                    }?.id == match.sides.first?.id ? .team1 : .team2
-                )
+                if let server = match.activeSet?.activeGame?.whoServes {
+                    ServeTextCapsule(
+                        server.name,
+                        teamColor: match.teamA.players.contains { $0.id == server.id }
+                            ? .team1 : .team2
+                    )
+                }
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))
