@@ -52,7 +52,9 @@ struct MatchResumeView: View {
             
             ConfirmButton("Iniciar primeiro Game") {
                 modelContext.insert(match)
-                router.push(.onMatchView(match: match))
+                withAnimation {
+                    router.path = [.onMatchView(match: match)]
+                }
             }
             
         }

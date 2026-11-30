@@ -559,4 +559,52 @@ struct TestPoints {
             try match.incrementPoints(for: winningSide)
         }
     }
+    @Test(
+        "Scoring reports the completed winner and number before advancing",
+        arguments: [false, true],
+        [MatchSetQuantity.three, .five]
+    )
+    func completedScoringResults(useTeamB: Bool, setQuantity: MatchSetQuantity) throws {
+        let match = try Match(
+            players: TestPoints.players,
+            playerQuantity: .singles,
+            setQuantity: setQuantity,
+            randomizePlayers: false
+        )
+        let side = useTeamB ? match.teamB : match.teamA
+        let winnerName = side.name
+        let setsNeeded = setQuantity.rawValue / 2 + 1
+        var firstGameResult: ScoringResult?
+        var firstSetResult: ScoringResult?
+
+        for setNumber in 1...setsNeeded {
+            for gameNumber in 1...6 {
+                let scoredSet = try #require(match.activeSet)
+                let scoredGame = try #require(scoredSet.activeGame)
+                for point in 1...4 {
+                    let result = try match.incrementPoints(for: side)
+                    if point < 4 {
+                        #expect(result == nil)
+                    } else if gameNumber < 6 {
+                        #expect(result == .game(winnerName: winnerName, gameNumber: gameNumber))
+                        #expect(scoredSet.activeGame?.id != scoredGame.id)
+                        if firstGameResult == nil { firstGameResult = result }
+                    } else if setNumber < setsNeeded {
+                        #expect(result == .set(winnerName: winnerName, setNumber: setNumber))
+                        #expect(match.activeSet?.id != scoredSet.id)
+                        if firstSetResult == nil { firstSetResult = result }
+                    } else {
+                        #expect(result == .match(winnerName: winnerName))
+                        #expect(match.isEnd)
+                    }
+                }
+            }
+        }
+
+        // Earlier result screens retain their values after subsequent games and sets.
+        side.name = "Updated name"
+        #expect(firstGameResult == .game(winnerName: winnerName, gameNumber: 1))
+        #expect(firstSetResult == .set(winnerName: winnerName, setNumber: 1))
+    }
+
 }

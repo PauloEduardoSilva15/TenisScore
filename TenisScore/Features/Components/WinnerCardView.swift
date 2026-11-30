@@ -10,28 +10,23 @@ import SwiftUI
 struct WinnerCardView: View {
     let match: Match
 
-    let type: GameOrSet
+    let result: ScoringResult
 
     var typeText: String {
-        switch type {
+        switch result {
         case .match:
             return "Fim da Partida"
-        case .game:
-            return "Fim do \(match.activeSet?.curGameNum ?? 1)º Game"
-        case .set:
-            return "Fim do \(match.curSetNum)º Set"
+        case .game(_, let number):
+            return "Fim do \(number)º Game"
+        case .set(_, let number):
+            return "Fim do \(number)º Set"
         }
     }
 
     private var winnerName: String {
-        switch type {
-        case .match:
-            return match.winner?.name ?? "Ninguém"
-        case .game:
-            return match.activeSet?.activeGame?.winner?.name
-                ?? "Ninguém"
-        case .set:
-            return match.activeSet?.winner?.name ?? "Ninguém"
+        switch result {
+        case .game(let name, _), .set(let name, _), .match(let name):
+            return name
         }
     }
 
@@ -48,7 +43,7 @@ struct WinnerCardView: View {
 
             }
 
-            if type != .match {
+            if !result.isMatch {
                 Divider()
                     .padding(.trailing)
                     .padding(.leading)
@@ -73,37 +68,19 @@ struct WinnerCardView: View {
     }
 }
 
-private func makePreviewMatch() -> Match {
-    let players = [
-        Player(name: "Player 1"),
-        Player(name: "Player 2"),
-    ]
-    let match = try! Match(
-        players: players,
+#Preview {
+    if let match = try? Match(
+        players: [Player(name: "Player 1"), Player(name: "Player 2")],
         playerQuantity: .singles,
         setQuantity: .three,
         randomizePlayers: false
-    )
-
-    // Finishes the initial game. Match then starts a second game in the same set.
-
-    for _ in 0...47 {
-        try! match.incrementPoints(for: match.teamA)
+    ) {
+        ZStack {
+            AppBackgroundImg(Image("AppBackgroundImg"))
+            WinnerCardView(
+                match: match,
+                result: .game(winnerName: match.teamA.name, gameNumber: 1)
+            )
+        }
     }
-
-    return match
-}
-
-enum GameOrSet {
-    case game
-    case set
-    case match
-}
-
-#Preview {
-    ZStack {
-        AppBackgroundImg(Image("AppBackgroundImg"))
-        WinnerCardView(match: makePreviewMatch(), type: .match)
-    }
-
 }

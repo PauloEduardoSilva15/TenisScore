@@ -137,11 +137,14 @@ class Match {
     }
 
     /// Increment points for a side, checking to start next set or game
-    func incrementPoints(for side: MatchSide) throws {
+    @discardableResult
+    func incrementPoints(for side: MatchSide) throws -> ScoringResult? {
         let (set, game) = try activeSetAndGame()
+        let gameNumber = set.curGameNum
+        let setNumber = curSetNum
         game.incrementPoint(for: side)
 
-        guard game.winner != nil else { return }
+        guard let gameWinner = game.winner else { return nil }
 
         set.recordCompletedGame()
         if let setWinner = set.winner {
@@ -150,13 +153,16 @@ class Match {
             } else {
                 teamBSetsWon += 1
             }
-            if winner != nil {
+            if let matchWinner = winner {
                 status = .completed
+                return .match(winnerName: matchWinner.name)
             } else {
                 startNextSet()
+                return .set(winnerName: setWinner.name, setNumber: setNumber)
             }
         } else {
             startNextGame(in: set)
+            return .game(winnerName: gameWinner.name, gameNumber: gameNumber)
         }
     }
 
