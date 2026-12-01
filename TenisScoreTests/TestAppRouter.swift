@@ -39,9 +39,9 @@ struct TestAppRouter {
         )
         
         let router = AppRouter()
-        router.push(.endMatchView(match: match, result: .match(winnerName: match.teamA.name)))
+        router.push(.endStageView(match: match, result: .match(winnerName: match.teamA.name)))
         router.push(.homeScreen)
-        router.push(.endMatchView(match: match, result: .match(winnerName: match.teamA.name)))
+        router.push(.endStageView(match: match, result: .match(winnerName: match.teamA.name)))
         router.pop()
         #expect(router.path.last == .homeScreen)
     }
@@ -57,9 +57,9 @@ struct TestAppRouter {
         
         let router = AppRouter()
         router.push(.homeScreen)
-        router.push(.endMatchView(match: match, result: .match(winnerName: match.teamA.name)))
+        router.push(.endStageView(match: match, result: .match(winnerName: match.teamA.name)))
         router.push(.newMatchView)
-        router.push(.onMatchView(match: match))
+        router.push(.matchView(match: match))
         
         router.popAll()
         

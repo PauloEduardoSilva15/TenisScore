@@ -9,23 +9,40 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-/// Model representing a side in a match
+/// A persisted team participating on one side of a match.
+///
+/// ## Overview
+///
+/// A side groups one player for singles or two players for doubles, together with
+/// its display name and color asset name. ``makeSides(teamNames:players:playerQuantity:randomizePlayers:)``
+/// creates both sides from a validated player count and optionally randomizes
+/// which players belong to each side.
+///
+/// Equality and hashing use ``id`` rather than the side’s name, color, or player
+/// order. The scoring models use that identity to associate points and wins
+/// with the correct side. Keep the identifier unchanged while the side is used
+/// as a dictionary key.
 @Model
-class MatchSide {
-
-    /// Unique Identifier for this match side
+final class MatchSide {
+    /// The unique identifier used for side equality and hashing.
     @Attribute(.unique)
     var id: UUID = UUID()
     
-    /// Name of the side
+    /// The team’s display name.
     var name: String
     
-    /// List of players in this side
+    /// The players belonging to the side; their array order does not define scoring identity.
     var players: [Player]
     
-    /// Color name  of this side
+    /// The name of the color asset associated with the side.
     var colorName: String
-
+    
+    /// Creates a side from its display details and players.
+    ///
+    /// - Parameters:
+    ///   - name: The team’s display name.
+    ///   - players: The team members. This initializer does not validate the count.
+    ///   - color: The color asset name to store.
     init(name: String, players: [Player], color: String) {
         self.name = name
         self.players = players
@@ -34,23 +51,35 @@ class MatchSide {
 }
 
 extension MatchSide: Hashable {
+    
+    /// Compares sides by their unique identifiers.
     static func == (lhs: MatchSide, rhs: MatchSide) -> Bool {
         lhs.id == rhs.id
     }
-
+    
+    /// Hashes the side’s unique identifier.
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
     }
 }
-
-/// Extension
 extension MatchSide {
-    /// Function to make sides from team names, playes, player quantity and if they should be random
-    /// Parameters:
-    ///     - teamNames: The names of the two sides
-    ///     - players: The players to add to the teams
-    ///     - playerQuantity: Quantity of players per side
-    ///     - randomizePlayers: If the players should be randomized when defining both sides
+    
+    /// Creates the two sides for a singles or doubles match.
+    ///
+    /// Without randomization, singles assigns one input player to each side; doubles
+    /// assigns the first two players to the first side and the last two to the second.
+    /// Randomization changes membership while using each input position once.
+    ///
+    /// - Parameters:
+    ///   - teamNames: Names for the first and second sides, in that order.
+    ///   - players: Exactly two players for singles or four for doubles.
+    ///   - playerQuantity: The number of players required per side.
+    ///   - randomizePlayers: Whether to randomize team membership. Defaults to `true`.
+    /// - Returns: Two sides in creation order, using the `Team1` and `Team2` color assets.
+    /// - Throws: ``MatchSideError/wrongNumberOfPlayer`` if the player count does not
+    ///   match the selected format.
+    /// - Precondition: `teamNames` must contain at least two elements. Player uniqueness
+    ///   and team-name count are not validated here.
     public static func makeSides(
         teamNames: [String],
         players: [Player],
@@ -133,9 +162,11 @@ extension MatchSide {
         }
 
     }
-
-    /// Errors for MatchSide
+    
+    /// An error encountered while constructing both sides of a match.
     enum MatchSideError: String, Error {
+        
+        /// The supplied player count does not match the selected singles or doubles format.
         case wrongNumberOfPlayer =
             "Wrong ammount of players while making MatchSides"
     }

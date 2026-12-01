@@ -8,69 +8,94 @@
 import Foundation
 import SwiftData
 
-/// Model that stores everything about the whole match
+/// A persisted match that coordinates point scoring, game transitions, and set wins.
+///
+/// ## Overview
+///
+/// A match owns two sides, its format settings, completed-set counters, and one
+/// ``activeSet`` reference. Each set manages its current game and completed-game
+/// totals. The active references are replaced as play advances; these models do
+/// not expose ordered arrays of completed games or sets as a match history.
+///
+/// Use ``incrementPoints(for:)`` to score. It updates the active game, records
+/// any game win, and either starts the next game, starts the next set, or marks
+/// the match completed. It returns a ``ScoringResult`` describing the highest-level
+/// completion so the UI can show the correct winner after active references advance.
+///
+/// A best-of-three match ends when a side wins two sets; best-of-five requires
+/// three. ``decrementPoints(for:)`` corrects points only in the current playable
+/// game and does not undo completed games or sets.
+///
+/// Initialization creates a playable model graph but does not insert it into a
+/// SwiftData model context. The caller is responsible for persistence.
 @Model
-class Match {
-
-    /// The unique identificator for this match
+final class Match {
+    /// The unique identifier for this match.
     @Attribute(.unique)
     var id: UUID = UUID()
-
-    /// Current status of this match, such as `inProgress` or `completed`
+    
+    /// The stored lifecycle status, set to completed when scoring produces a match winner.
     var status: MatchStatus
-
-    /// If the current match uses the tie breaker system
+    
+    /// Whether sets created by this match use a tie-break game at 6–6.
     var tieBreaker: Bool
-
-    /// When the current game has been started
+    
+    /// The date when the match was initialized.
     var date: Date
-
-    /// Quantity of players per side
+    
+    /// The singles or doubles format used to construct the sides.
     var playerQuantity: MatchPlayerQuantity
-
-    /// Quantity of sets in this match, options are `.three` or `.five`
+    
+    /// The best-of format, which determines how many set wins are required.
     var setQuantity: MatchSetQuantity
-
-    /// Team A
+    
+    /// The first side created for this match.
     var teamA: MatchSide
-
-    /// Team B
+    
+    /// The second side created for this match.
     var teamB: MatchSide
-
-    /// What is the active set at the moment
+    
+    /// The current set; the final set is retained when the match ends.
     var activeSet: MatchSet?
-
-    /// How many sets team A won
+    
+    /// The number of completed sets credited to the first side.
     private(set) var teamASetsWon: Int = 0
-
-    /// How many sets team B won
+    
+    /// The number of completed sets credited to the second side.
     private(set) var teamBSetsWon: Int = 0
-
-    /// Completed sets won by each side.
+    
+    /// Completed-set totals keyed by each side’s identity.
     var setsPerTeam: [MatchSide: Int] {
         [teamA: teamASetsWon, teamB: teamBSetsWon]
     }
-
-    /// Number of current set
+    
+    /// The number of recorded set wins plus one.
+    ///
+    /// During play, this is the active set’s one-based number. After completion, it
+    /// is one greater than the number of sets played; use ``ScoringResult`` to display
+    /// the number of a set that just ended.
     var curSetNum: Int {
 
         return teamASetsWon + teamBSetsWon + 1
     }
-
-    /// Checks if this match has ended
+    
+    /// Whether the set-win totals produce a winner, independently of the stored status.
     var isEnd: Bool {
         winner != nil
     }
-
-    /// Show who is winning this match by number of sets
+    
+    /// The side with more completed-set wins.
+    ///
+    /// When the totals are tied, this property returns ``teamB`` rather than `nil`.
+    /// It does not compare games or points within the active set.
     var whoIsWinning: MatchSide {
 
         // dont care if it is equal
         return setsPerTeam[teamA] ?? 0 > setsPerTeam[teamB] ?? 0 ? teamA : teamB
 
     }
-
-    /// If someone won this match, set it to the winning side
+    
+    /// The side with a majority of the configured maximum sets, or `nil` if neither has won.
     var winner: MatchSide? {
         let setsNeeded = setQuantity.rawValue / 2 + 1
 
@@ -78,8 +103,19 @@ class Match {
             $0.value >= setsNeeded
         }?.key
     }
-
-    /// Initiates a new match, ready to play
+    
+    /// Creates a match with two sides, zero set wins, and its first set and game.
+    ///
+    /// - Parameters:
+    ///   - players: Exactly two players for singles or four for doubles.
+    ///   - playerQuantity: The number of players per side.
+    ///   - setQuantity: The best-of-three or best-of-five format.
+    ///   - tieBreaker: Whether each set uses a tie-break at 6–6. Defaults to `true`.
+    ///   - randomizePlayers: Whether to randomize team membership. Defaults to `true`.
+    ///   - teamNames: Names for the two sides, in creation order.
+    /// - Throws: ``MatchSide/MatchSideError/wrongNumberOfPlayer`` when the player count
+    ///   does not match the selected format.
+    /// - Precondition: `teamNames` must contain at least two elements.
     init(
         players: [Player],
         playerQuantity: MatchPlayerQuantity,
@@ -105,21 +141,26 @@ class Match {
         self.teamB = sides[1]
         self.activeSet = MatchSet(matchSides: sides, useTieBreaker: tieBreaker)
     }
-
-    /// Number of completed sets won by a side.
+    
+    /// Returns a side’s completed-set total.
+    ///
+    /// - Parameter side: The side to look up by its identity.
+    /// - Returns: Its set wins, or zero for a side outside this match.
     func setsWon(by side: MatchSide) -> Int {
         return setsPerTeam[side] ?? 0
     }
-
-    /// Internal function to start a new set on this match
+    
+    /// Replaces the active set with a fresh set using the match’s sides and tie-break setting.
     private func startNextSet() {
         activeSet = MatchSet(
             matchSides: [teamA, teamB],
             useTieBreaker: tieBreaker
         )
     }
-
-    /// Internal function to start the next game on this match
+    
+    /// Asks a set to advance its game and prints any transition error.
+    ///
+    /// - Parameter set: The set containing the just-completed game.
     private func startNextGame(in set: MatchSet) {
         do {
             try set.startNextGame()
@@ -128,6 +169,10 @@ class Match {
         }
     }
 
+    /// Returns the current set and game only while both remain playable.
+    ///
+    /// - Throws: ``MatchError/matchFinished`` for a completed match, a non-playing
+    ///   status, a missing active reference, or an already-finished active set or game.
     private func activeSetAndGame() throws -> (MatchSet, Game) {
         guard status == .inProgress, winner == nil,
             let set = activeSet, !set.isEnd,
@@ -135,8 +180,21 @@ class Match {
         else { throw MatchError.matchFinished }
         return (set, game)
     }
-
-    /// Increment points for a side, checking to start next set or game
+    
+    /// Adds a point and advances the match when a game, set, or match ends.
+    ///
+    /// The completed game is counted before evaluating the set winner. A completed
+    /// set updates the match’s set-win counters before evaluating the match winner.
+    /// For a game or set result, the next active game or set is created before this
+    /// method returns. For a match result, ``status`` becomes ``MatchStatus/completed``
+    /// and the final active references remain available.
+    ///
+    /// - Parameter side: The participating side to score for. An unknown side does
+    ///   not receive points.
+    /// - Returns: `nil` if play continues in the same game; otherwise a snapshot of
+    ///   the completed match, set, or game, in that precedence order.
+    /// - Throws: ``MatchError/matchFinished`` if the match has no playable active
+    ///   set and game, including missing active references or a non-playing status.
     @discardableResult
     func incrementPoints(for side: MatchSide) throws -> ScoringResult? {
         let (set, game) = try activeSetAndGame()
@@ -165,8 +223,14 @@ class Match {
             return .game(winnerName: gameWinner.name, gameNumber: gameNumber)
         }
     }
-
-    /// Decrement points for a side on the current game.
+    
+    /// Removes one point from a side in the current playable game.
+    ///
+    /// Scores do not fall below zero. An unknown side has no effect. This operation
+    /// does not return to an earlier game or reverse completed-game or set totals.
+    ///
+    /// - Parameter side: The side whose current-game score should decrease.
+    /// - Throws: ``MatchError/matchFinished`` if no playable active set and game are available.
     func decrementPoints(for side: MatchSide) throws {
         let (_, game) = try activeSetAndGame()
         game.decrementPoint(for: side)
@@ -174,33 +238,42 @@ class Match {
 }
 
 extension Match {
-    /// Errors for Match
+    /// An error preventing a point mutation in the match.
     enum MatchError: String, Error {
+        /// The match cannot be scored, either because it ended or its active state is not playable.
         case matchFinished = "Match has already finished"
     }
 }
 
-/// The status of the match
+/// The persisted lifecycle status of a match.
+///
+/// ## Overview
+///
+/// Matches begin in progress. Scoring sets the status to completed when a side
+/// wins the required number of sets. ``Match/isEnd`` derives completion from
+/// set totals, so assigning this status alone does not create a winner.
 enum MatchStatus: String, Codable {
-    /// When the match is in progress
+    /// The match is available for scoring, provided its active set and game are playable.
     case inProgress
-
-    /// When the match has been completed
+    /// The match is marked as completed and point mutations are rejected.
     case completed
 }
 
-/// Quantity of players per side of match
+/// The number of players on each side.
+///
+/// ## Overview
+///
+/// The raw value is the per-side player count. ``MatchSide`` requires twice that
+/// count when constructing the two sides. The cases also provide stable identities
+/// and display labels for format selection.
 enum MatchPlayerQuantity: Int, Codable, CaseIterable, Identifiable {
-    /// Single player per side
+    /// One player per side, requiring two players in total.
     case singles = 1
-
-    /// Two players per side
+    /// Two players per side, requiring four players in total.
     case pairs = 2
-
-    /// To conform to Identifiable protocol
+    /// The case itself, used as a stable identity for selection controls.
     var id: Self { self }
-
-    /// The whole name for this quantity of players per side
+    /// The display label for this format.
     var name: String {
         switch self {
         case .singles:
@@ -211,18 +284,21 @@ enum MatchPlayerQuantity: Int, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// Quantity of sets per match, bo3 or bo5
+/// The maximum number of sets in the match’s best-of format.
+///
+/// ## Overview
+///
+/// The raw value represents the best-of limit, not the number of sets required
+/// to win. ``Match`` requires a majority: two wins for best-of-three or three wins
+/// for best-of-five. A match can therefore finish before reaching this limit.
 enum MatchSetQuantity: Int, Codable, CaseIterable, Identifiable {
-    /// Best of three sets
+    /// Best of three sets; the first side to win two sets wins the match.
     case three = 3
-
-    /// Best of five sets
+    /// Best of five sets; the first side to win three sets wins the match.
     case five = 5
-
-    /// To conform to Identifiable protocol
+    /// The case itself, used as a stable identity for selection controls.
     var id: Self { self }
-
-    /// Whole english name for the quantity of sets
+    /// The display label for this format.
     var name: String {
         switch self {
         case .three:

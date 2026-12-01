@@ -34,14 +34,14 @@ struct RouterManager: View {
         case .newMatchView:
             NewMatchView()
             
-        case .onMatchView(let match):
-            OnMatchView(match: match)
+        case .matchView(let match):
+            MatchView(match: match)
             
-        case .endMatchView(let match, let result):
-            EndMatchView(match: match, result: result)
+        case .endStageView(let match, let result):
+            EndStageView(match: match, result: result)
             
-        case .resumeMatchView(let match):
-            MatchResumeView(match: match)
+        case .confirmMatchView(let match):
+            ConfirmMatchView(match: match)
         }
     }
 }

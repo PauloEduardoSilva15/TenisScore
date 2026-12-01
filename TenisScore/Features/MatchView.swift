@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct OnMatchView: View {
+struct MatchView: View {
     @Environment(AppRouter.self) private var router
 
     let match: Match
@@ -29,7 +29,7 @@ struct OnMatchView: View {
                         match: match,
                         teamColor: .team1,
                         onWin: { result in
-                            router.push(.endMatchView(match: match, result: result))
+                            router.push(.endStageView(match: match, result: result))
                         }
                     )
 
@@ -38,7 +38,7 @@ struct OnMatchView: View {
                         match: match,
                         teamColor: .team2,
                         onWin: { result in
-                            router.push(.endMatchView(match: match, result: result))
+                            router.push(.endStageView(match: match, result: result))
                         }
                     )
                 }
@@ -74,7 +74,7 @@ struct OnMatchView: View {
         setQuantity: .three
     ) {
         NavigationStack {
-            OnMatchView(match: match)
+            MatchView(match: match)
         }
         .environment(AppRouter())
     } else {

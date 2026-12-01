@@ -8,7 +8,7 @@
 import SwiftData
 import SwiftUI
 
-struct MatchResumeView: View {
+struct ConfirmMatchView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
 
@@ -53,7 +53,7 @@ struct MatchResumeView: View {
             ConfirmButton("Iniciar primeiro Game") {
                 modelContext.insert(match)
                 withAnimation {
-                    router.path = [.onMatchView(match: match)]
+                    router.path = [.matchView(match: match)]
                 }
             }
             
@@ -78,7 +78,7 @@ struct MatchResumeView: View {
         setQuantity: .three
     ) {
         NavigationView {
-            MatchResumeView(match: match)
+            ConfirmMatchView(match: match)
         }
         .environment(AppRouter())
     } else {

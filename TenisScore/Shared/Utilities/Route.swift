@@ -15,9 +15,9 @@ import Foundation
 enum Route: Hashable {
     case homeScreen
     case newMatchView
-    case onMatchView(match: Match)
-    case endMatchView(match: Match, result: ScoringResult)
-    case resumeMatchView(match: Match)
+    case matchView(match: Match)
+    case endStageView(match: Match, result: ScoringResult)
+    case confirmMatchView(match: Match)
 }
 
 /// Makes `Route` conform to `Identifiable`,

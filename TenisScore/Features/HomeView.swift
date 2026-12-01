@@ -19,7 +19,7 @@ struct HomeView: View {
             ForEach(matches) { match in
                 Button {
                     if (!match.isEnd) {
-                        router.push(.onMatchView(match: match))
+                        router.push(.matchView(match: match))
                     }
                 } label: {
                     MatchViewComponent(match: match)

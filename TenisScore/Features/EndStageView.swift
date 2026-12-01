@@ -8,7 +8,7 @@
 import SwiftUI
 import ConfettiSwiftUI
 
-struct EndMatchView: View {
+struct EndStageView: View {
     @Environment(AppRouter.self) private var router
 
     let match: Match
@@ -34,7 +34,7 @@ struct EndMatchView: View {
             .padding(.top, 250)
         }
         .ignoresSafeArea()
-        .confettiCannon(trigger: $trigger, num: 100, confettiSize: 20)
+        .confettiCannon(trigger: $trigger, num: 500, confettiSize: 10, rainHeight: 1000.0, radius: 450)
         .onAppear {
             trigger += 40
         }
@@ -48,7 +48,7 @@ struct EndMatchView: View {
         setQuantity: .three,
         randomizePlayers: false
     ) {
-        EndMatchView(
+        EndStageView(
             match: match,
             result: .set(winnerName: match.teamA.name, setNumber: 1)
         )

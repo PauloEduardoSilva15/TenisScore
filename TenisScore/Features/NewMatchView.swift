@@ -129,7 +129,7 @@ struct NewMatchView: View {
                         playerQuantity: playerQuantity,
                         setQuantity: sets
                     )
-                    router.push(.resumeMatchView(match: match))
+                    router.push(.confirmMatchView(match: match))
                 } catch {
                     fatalError("Falha ao criar novo modelo")
                 }
