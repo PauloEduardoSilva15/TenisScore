@@ -10,11 +10,16 @@ import SwiftUI
 struct MatchView: View {
 //    @Environment(AppRouter.self) private var router
 
-    let match: Match
+//    @Environment(MatchViewModel.self) private var viewModel
+    private var viewModel: MatchViewModel
+    
+    init(match: Match) {
+        self.viewModel = MatchViewModel(match: match)
+    }
 
     var body: some View {
         VStack {
-            ScoreView(match: match)
+            ScoreView(viewModel: viewModel)
 
             Spacer()
 
@@ -24,9 +29,9 @@ struct MatchView: View {
                     .fontWeight(.semibold)
 
                 HStack(spacing: 16) {
-                    MatchScoreView(match: match, side: .a)
+                    MatchScoreView(viewModel: viewModel, side: .a)
 
-                    MatchScoreView(match: match, side: .b)
+                    MatchScoreView(viewModel: viewModel, side: .b)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 

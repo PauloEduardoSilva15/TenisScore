@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ScoreView: View {
 
-    let match: Match
+    let viewModel: MatchViewModel
 
     var body: some View {
         VStack(alignment: .center) {
@@ -23,12 +23,12 @@ struct ScoreView: View {
             Spacer()
             HStack(spacing: 16) {
                 VStack {
-                    Text("Nome")
+                    Text("Time A")
                         .foregroundStyle(Color("Team1"))
                         .font(.title2)
                         .bold()
 
-                    Text("Nome dos jogadores")
+                    Text("\(viewModel.match.teamA)")
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -39,7 +39,7 @@ struct ScoreView: View {
                         .font(.title2)
                         .bold()
 
-                    Text("Nome jogadores B")
+                    Text("\(viewModel.match.teamB)")
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -48,13 +48,13 @@ struct ScoreView: View {
             Divider()
             Spacer()
             HStack(spacing: 16) {
-                Text("0")
+                Text("\(viewModel.match.score.setA)")
                     .foregroundStyle(Color("Team1"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .padding(.vertical, 20)
-                Text("1")
+                Text("\(viewModel.match.score.setB)")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
@@ -70,13 +70,13 @@ struct ScoreView: View {
             Divider()
             Spacer()
             HStack(spacing: 16) {
-                Text("4")
+                Text("\(viewModel.match.score.gameA)")
                     .foregroundStyle(Color("Team1"))
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
-                Text("1")
+                Text("\(viewModel.match.score.gameB)")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)

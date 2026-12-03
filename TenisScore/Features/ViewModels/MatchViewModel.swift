@@ -23,9 +23,9 @@ final class MatchViewModel {
     
     func addPoint(_ side: Side) {
         match.history.record(side)
-        print(match.score.pointA)
-        print("game: \(match.score.gameA)")
-        print("set: \(match.score.setA)")
+//        print(match.score.pointA)
+//        print("game: \(match.score.gameA)")
+//        print("set: \(match.score.setA)")
     }
     func undo() { match.history.undo() }
     func redo() { match.history.redo() }
