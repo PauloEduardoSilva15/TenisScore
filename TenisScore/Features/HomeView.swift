@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct HomeView: View {
-    //    @Environment(AppRouter.self) private var router
+        @Environment(AppRouter.self) private var router
 
     //    @Query private var matches: [Match]
     //    @Environment(\.modelContext) private var modelContext
@@ -56,7 +56,7 @@ struct HomeView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button {
-//                    router.push(.newMatchView)
+                    router.push(.newMatchView)
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -70,5 +70,5 @@ struct HomeView: View {
     NavigationView {
         HomeView()
     }
-    //    .environment(AppRouter())
+    .environment(AppRouter())
 }

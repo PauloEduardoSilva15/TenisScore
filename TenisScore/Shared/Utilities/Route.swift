@@ -13,8 +13,8 @@ import Foundation
 /// Each screen or sheet that can be presented by the app
 /// should have a corresponding case in this enum.
 enum Route: Hashable {
-//    case homeScreen
-//    case newMatchView
+    case homeScreen
+    case newMatchView
     case matchView(match: Match)
 //    case endStageView(match: Match, result: ScoringResult)
 //    case confirmMatchView(match: Match)

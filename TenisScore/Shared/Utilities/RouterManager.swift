@@ -28,12 +28,12 @@ struct RouterManager: View {
     
     var body: some View {
         switch route {
-//        case .homeScreen:
-//            HomeView()
-//            
-//        case .newMatchView:
-//            NewMatchView()
-//            
+        case .homeScreen:
+            HomeView()
+            
+        case .newMatchView:
+            NewMatchView()
+            
         case .matchView(let match):
             MatchView(match: match)
             
