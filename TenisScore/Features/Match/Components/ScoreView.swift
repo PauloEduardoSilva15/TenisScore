@@ -28,7 +28,7 @@ struct ScoreView: View {
                         .font(.title2)
                         .bold()
 
-                    Text("\(viewModel.match.teamA)")
+                    Text(viewModel.match.teamA.joined(separator: " • "))
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -39,7 +39,7 @@ struct ScoreView: View {
                         .font(.title2)
                         .bold()
 
-                    Text("\(viewModel.match.teamB)")
+                    Text(viewModel.match.teamB.joined(separator: " • "))
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)

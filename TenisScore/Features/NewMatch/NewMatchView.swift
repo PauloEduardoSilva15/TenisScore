@@ -57,14 +57,14 @@ struct NewMatchView: View {
                             .text
                         )
                     Spacer()
-//                    Picker("Sets", selection: $playerQuantity) {
-//                        ForEach(MatchPlayerQuantity.allCases) {
-//                            Text($0.name)
-//                                .foregroundStyle(
-//                                    .text
-//                                )
-//                        }
-//                    }
+                    Picker("Sets", selection: $playerQuantity) {
+                        ForEach(["Singles", "Pairs"], id: \.self) {
+                            Text($0)
+                                .foregroundStyle(
+                                    .text
+                                )
+                        }
+                    }
                 }
                 .padding(.vertical, verticalFieldPadding)
                 .padding(.horizontal, horizontalFieldPadding)
@@ -120,7 +120,7 @@ struct NewMatchView: View {
 
             ConfirmButton("Iniciar partida") {
                 let rules: MatchRules = MatchRules(bestOf: bestOf, usesTieBreak: false, firstServer: .a)
-                var match = Match(teamA: teamA, teamB: teamB, rules: rules)
+                let match = Match(teamA: teamA, teamB: teamB, rules: rules)
                 router.push(.confirmMatchView(match: match))
             }
             .padding()

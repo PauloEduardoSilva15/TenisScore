@@ -101,18 +101,6 @@ class Score {
         if side == .a { pointA += 1 } else { pointB += 1 }
         gameWon()
     }
-    
-    func points(for side: Side) -> Int {
-        return side == .a ? pointA : pointB
-    }
-    
-    func games(for side: Side) -> Int {
-        return side == .a ? gameA : gameB
-    }
-    
-    func sets(for side: Side) -> Int {
-        return side == .a ? setA : setB
-    }
 
     /// Verifica se alguém venceu o game
     ///
@@ -180,7 +168,7 @@ class Match {
     }
     
     var score: Score {
-        var score = Score(usesTieBreak: rules.usesTieBreak)
+        let score = Score(usesTieBreak: rules.usesTieBreak)
         for side in self.history.points {
             score.add(side)
         }

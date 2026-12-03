@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct MatchView: View {
-//    @Environment(AppRouter.self) private var router
+    //    @Environment(AppRouter.self) private var router
 
-//    @Environment(MatchViewModel.self) private var viewModel
+    //    @Environment(MatchViewModel.self) private var viewModel
     private var viewModel: MatchViewModel
-    
+
     init(match: Match) {
         self.viewModel = MatchViewModel(match: match)
     }
@@ -29,19 +29,24 @@ struct MatchView: View {
                     .fontWeight(.semibold)
 
                 HStack(spacing: 16) {
-                    MatchScoreView(viewModel: viewModel, side: .a)
+                    Button {
+                        viewModel.addPoint(.a)
+                    } label: {
+                        MatchScoreView(viewModel: viewModel, side: .a)
+                    }
 
-                    MatchScoreView(viewModel: viewModel, side: .b)
+                    Button {
+                        viewModel.addPoint(.b)
+                    } label: {
+                        MatchScoreView(viewModel: viewModel, side: .b)
+                    }
                 }
+                .buttonStyle(.plain)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-//                if let server = match.whoServes {
-//                    ServeTextCapsule(
-//                        server.name,
-//                        teamColor: match.teamA.players.contains { $0.id == server.id }
-//                            ? .team1 : .team2
-//                    )
-//                }
+                ServeTextCapsule(
+                    viewModel.match.whoServes
+                )
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))
@@ -51,7 +56,23 @@ struct MatchView: View {
             AppBackgroundImg(Image("AppBackgroundImg"))
         }
         .navigationTitle("Partida em Andamento")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .toolbarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    viewModel.undo()
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    viewModel.redo()
+                } label: {
+                    Image(systemName: "arrow.uturn.forward")
+                }
+            }
+        }
     }
 }
 
