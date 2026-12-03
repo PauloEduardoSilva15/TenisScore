@@ -23,31 +23,23 @@ struct ScoreView: View {
             Spacer()
             HStack(spacing: 16) {
                 VStack {
-                    Text(match.teamA.name)
+                    Text("Nome")
                         .foregroundStyle(Color("Team1"))
                         .font(.title2)
                         .bold()
 
-                    Text(
-                        match.teamA.players.map(\.name).joined(
-                            separator: " · "
-                        )
-                    )
+                    Text("Nome dos jogadores")
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
 
                 VStack {
-                    Text(match.teamB.name)
+                    Text("Time B")
                         .foregroundStyle(Color("Team2"))
                         .font(.title2)
                         .bold()
 
-                    Text(
-                        match.teamB.players.map(\.name).joined(
-                            separator: " · "
-                        )
-                    )
+                    Text("Nome jogadores B")
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -56,13 +48,13 @@ struct ScoreView: View {
             Divider()
             Spacer()
             HStack(spacing: 16) {
-                Text(match.setsWon(by: match.teamA), format: .number)
+                Text("0")
                     .foregroundStyle(Color("Team1"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .padding(.vertical, 20)
-                Text(match.setsWon(by: match.teamB), format: .number)
+                Text("1")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
@@ -78,13 +70,13 @@ struct ScoreView: View {
             Divider()
             Spacer()
             HStack(spacing: 16) {
-                Text(match.activeSet?.teamAGamesWon ?? 0, format: .number)
+                Text("4")
                     .foregroundStyle(Color("Team1"))
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
-                Text(match.activeSet?.teamBGamesWon ?? 0, format: .number)
+                Text("1")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
@@ -103,18 +95,18 @@ struct ScoreView: View {
     }
 }
 
-#Preview {
-    if let match = try? Match(
-        players: [
-            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-            Player(name: "Igor"),
-        ],
-        playerQuantity: .pairs,
-        setQuantity: .three
-    ) {
-        ScoreView(match: match)
-            .padding()
-    } else {
-        Text("Unable to create the preview match.")
-    }
-}
+//#Preview {
+//    if let match = try? Match(
+//        players: [
+//            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
+//            Player(name: "Igor"),
+//        ],
+//        playerQuantity: .pairs,
+//        setQuantity: .three
+//    ) {
+//        ScoreView(match: match)
+//            .padding()
+//    } else {
+//        Text("Unable to create the preview match.")
+//    }
+//}

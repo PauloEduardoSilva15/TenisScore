@@ -58,23 +58,34 @@ struct PointHistory: Codable, Equatable {
 
 /// Match não guarda mais o placar. Ele guarda o histórico, e o placar é recontado a partir dele.
 struct Score {
+    /// Inicia o placar Score com a pontuação de pontos, games e sets zerada para cada time.
     private(set) var pontoA = 0, pontoB = 0
     private(set) var gameA = 0, gameB = 0
     private(set) var setA = 0, setB = 0
 
+    /// Função que adiciona pontos para um time a partir do lado que pontuou.
+    ///
+    /// Também verifica se há condição para vencer um game.
     mutating func add(_ side: Side) {
         if side == .a { pontoA += 1 } else { pontoB += 1 }
         gameWon()
     }
 
+    /// Verifica se alguém venceu o game
+    ///
+    /// max() compara e retorna o maior valor dentre os argumentos.
+    /// abs() retorna o valor absoluto (positivo) do resultado. Se resultado for -4, abs retorna 4.
+    /// Também verifica se há condição de alguém vencer um set.
+    /// Closes the game when a side has at least 4 points and leads by 2.
     private mutating func gameWon() {
-        guard pontoA == 4 || pontoB == 4 else { return }
-        if pontoA == 4 { gameA += 1 } else { gameB += 1 }
+        guard max(pontoA, pontoB) >= 4, abs(pontoA - pontoB) >= 2 else { return }
+        if pontoA > pontoB { gameA += 1 } else { gameB += 1 }
         pontoA = 0
         pontoB = 0
         setWon()
     }
 
+    /// Verifica se alguém venceu o set
     private mutating func setWon() {
         guard gameA == 6 || gameB == 6 else { return }
         if gameA == 6 { setA += 1 } else { setB += 1 }
@@ -83,6 +94,9 @@ struct Score {
     }
 }
 
+/// Struct do jogo em si.
+///
+/// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
 struct Match {
     var teamA: [String]
     var teamB: [String]
@@ -108,15 +122,15 @@ struct Match {
     mutating func redo() { history.redo() }
 }
 
-#Playground {
-    var match = Match(teamA: ["f"], teamB: ["s"])
-    for _ in 1...2{
-        for _ in 1...4{
-            match.addA()
-        }
-        for _ in 1...4{
-            match.addB()
-        }
-        
-    }
-}
+//#Playground {
+//    var match = Match(teamA: ["f"], teamB: ["s"])
+//    for _ in 1...2{
+//        for _ in 1...4{
+//            match.addA()
+//        }
+//        for _ in 1...4{
+//            match.addB()
+//        }
+//        
+//    }
+//}

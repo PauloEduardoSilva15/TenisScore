@@ -11,8 +11,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppRouter.self) private var router
 
-    @Query private var matches: [Match]
-    @Environment(\.modelContext) private var modelContext
+//    @Query private var matches: [Match]
+//    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         ScrollView {
