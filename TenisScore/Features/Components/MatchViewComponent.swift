@@ -65,11 +65,11 @@ struct bodySectionCard: View {
                 .fontWeight(.medium)
                 .foregroundStyle(.text)
             
-//            HStack(spacing: 12) {
-//                #warning("Fazer um init diferente para cada estilo de botao de times que tem (3 no total)")
-//                ScoreTeamCard(side: match.teamA, teamColor: .blue)
-//                ScoreTeamCard(side: match.teamB, teamColor: .red)
-//            }
+            HStack(spacing: 12) {
+                #warning("Fazer um init diferente para cada estilo de botao de times que tem (3 no total)")
+                ScoreTeamCard(match: match, side: .a, teamColor: .red)
+                ScoreTeamCard(match: match, side: .b, teamColor: .blue)
+            }
         }
     }
 }

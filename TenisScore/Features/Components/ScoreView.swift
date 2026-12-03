@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ScoreView: View {
 
-    @State var match: Match
+    let match: Match
 
     var body: some View {
         VStack(alignment: .center) {

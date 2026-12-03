@@ -28,7 +28,7 @@ public struct ConfirmButton: View {
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(.btnBackground, in: Capsule())
-            .glassEffect(.regular.tint(.btnBackground), in: Capsule())
+            .glassEffect(.regular.tint(.btnBackground).interactive(), in: Capsule())
         }
         .buttonStyle(.plain)
     }
