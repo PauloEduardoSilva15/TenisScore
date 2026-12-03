@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Playgrounds
 
 
@@ -14,6 +15,14 @@ enum Side: Codable {
     case a, b
     /// The other side.
     var opponent: Side { self == .a ? .b : .a}
+    
+    var name: String {
+        self == .a ? "Team A" : "Team B"
+    }
+    
+    var color: Color {
+        self == .a ? .team1 : .team2
+    }
 }
 
 /// Rules chosen before the match starts.
@@ -41,32 +50,32 @@ struct MatchRules: Codable, Equatable, Hashable {
 
 /// The record of who won each point, with undo and redo.
 /// Há um detalhe: se você desfizer e marcar um ponto novo, o undone é apagado. Senão, o refazer traria de volta um ponto de um "futuro" que não existe mais.
-struct PointHistory: Codable, Equatable, Hashable {
+class PointHistory {
     /// Points in the order they were played.
     private(set) var points: [Side] = []
     private var undone: [Side] = []
 
     /// Adds a point and discards anything that could be redone.
-    mutating func record(_ side: Side) {
+    func record(_ side: Side) {
         points.append(side)
         undone.removeAll()
     }
 
     /// Removes the last point, if there is one.
-    mutating func undo() {
+    func undo() {
         guard let last = points.popLast() else { return }
         undone.append(last)
     }
 
     /// Restores the last undone point, if there is one.
-    mutating func redo() {
+    func redo() {
         guard let last = undone.popLast() else { return }
         points.append(last)
     }
 }
 
 /// Match não guarda mais o placar. Ele guarda o histórico, e o placar é recontado a partir dele.
-struct Score {
+class Score {
     /// Inicia o placar Score com a pontuação de pontos, games e sets zerada para cada time.
     private(set) var pontoA = 0, pontoB = 0
     private(set) var gameA = 0, gameB = 0
@@ -75,9 +84,21 @@ struct Score {
     /// Função que adiciona pontos para um time a partir do lado que pontuou.
     ///
     /// Também verifica se há condição para vencer um game.
-    mutating func add(_ side: Side) {
+    func add(_ side: Side) {
         if side == .a { pontoA += 1 } else { pontoB += 1 }
         gameWon()
+    }
+    
+    func points(for side: Side) -> Int {
+        return side == .a ? pontoA : pontoB
+    }
+    
+    func games(for side: Side) -> Int {
+        return side == .a ? gameA : gameB
+    }
+    
+    func sets(for side: Side) -> Int {
+        return side == .a ? setA : setB
     }
 
     /// Verifica se alguém venceu o game
@@ -86,7 +107,7 @@ struct Score {
     /// abs() retorna o valor absoluto (positivo) do resultado. Se resultado for -4, abs retorna 4.
     /// Também verifica se há condição de alguém vencer um set.
     /// Closes the game when a side has at least 4 points and leads by 2.
-    private mutating func gameWon() {
+    private func gameWon() {
         guard max(pontoA, pontoB) >= 4, abs(pontoA - pontoB) >= 2 else { return }
         if pontoA > pontoB { gameA += 1 } else { gameB += 1 }
         pontoA = 0
@@ -95,7 +116,7 @@ struct Score {
     }
 
     /// Verifica se alguém venceu o set
-    private mutating func setWon() {
+    private func setWon() {
         guard gameA == 6 || gameB == 6 else { return }
         if gameA == 6 { setA += 1 } else { setB += 1 }
         gameA = 0
@@ -106,12 +127,17 @@ struct Score {
 /// Struct do jogo em si.
 ///
 /// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
-struct Match: Hashable {
+class Match {
     var teamA: [String]
     var teamB: [String]
     var rules: MatchRules
     private(set) var history = PointHistory()
+    
+    #warning("Preencher essas variaveis!!")
+    /* */
     var whoServes: Side = .a
+    var curGameNum: Int = 0
+    /* */
     
     init(teamA: [String], teamB: [String], rules: MatchRules) {
         self.teamA = teamA
@@ -127,9 +153,25 @@ struct Match: Hashable {
         return score
     }
     
-    mutating func addPoint(_ side: Side) { history.record(side) }
-    mutating func undo() { history.undo() }
-    mutating func redo() { history.redo() }
+    func getTeam(by side: Side) -> [String] {
+        return side == .a ? teamA : teamB
+    }
+    
+    func addPoint(_ side: Side) { history.record(side) }
+    func undo() { history.undo() }
+    func redo() { history.redo() }
+}
+
+
+
+extension Match: Hashable {
+    static func == (lhs: Match, rhs: Match) -> Bool {
+        lhs === rhs
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
 }
 
 //#Playground {

@@ -8,30 +8,30 @@
 import SwiftUI
 
 struct MatchScoreView: View {
-    let match: Match
-    let teamColor: Color
-    
+    var match: Match
+    let side: Side
+
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
-    
+
     @State private var showScoringError = false
-    
+
     //let onWin: (ScoringResult) -> Void
 
-//    private var currentPoints: Int {
-//        match.activeSet?.activeGame?.points.first {
-//            $0.matchSide.id == side.id
-//        }?.points ?? 0
-//    }
+    //    private var currentPoints: Int {
+    //        match.activeSet?.activeGame?.points.first {
+    //            $0.matchSide.id == side.id
+    //        }?.points ?? 0
+    //    }
 
     var body: some View {
         VStack {
             VStack {
                 Spacer(minLength: 0)
-                Text("\(match.teamA)")
+                Text("\(match.getTeam(by: side))")
                     .font(.callout)
                     .fontWeight(.semibold)
                 Text(
-                    match.score.pontoA,
+                    match.score.points(for: side),
                     format: .number
                 )
                 .font(
@@ -47,59 +47,58 @@ struct MatchScoreView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding()
             .background(
-                teamColor,
+                side.color,
                 in: .rect(cornerRadius: 30)
             )
             .glassEffect(
-                .regular.tint(teamColor),
+                .regular.tint(side.color),
                 in: .rect(cornerRadius: 30)
             )
 
-//            HStack {
-//                Spacer()
-//                Button {
-//                    guard !match.isEnd else { return }
-//                    do {
-//                        try match.decrementPoints(for: side)
-//                    } catch {
-//                        showScoringError = true
-//                    }
-//                } label: {
-//                    Image(systemName: "minus")
-//                        .foregroundStyle(
-//                            teamColor
-//                        )
-//                }
-//                Spacer()
-//
-//                Spacer()
-//                Button {
-//                    guard !match.isEnd else { return }
-//
-//                    do {
-//                        if let result = try match.incrementPoints(for: side) {
-//                            onWin(result)
-//                        }
-//                    } catch {
-//                        showScoringError = true
-//                    }
-//                } label: {
-//                    Image(systemName: "plus")
-//                        .foregroundStyle(
-//                            teamColor
-//                        )
-//                }
-//                Spacer()
-//            }
-//            .padding(8)
-//            .glassEffect(.regular, in: .capsule)
-//            .disabled(match.status != .inProgress || match.isEnd)
+            HStack {
+                //                Spacer()
+                //                Button {
+                ////                    guard !match.isEnd else { return }
+                //                    do {
+                //                        try match.decrementPoints(for: side)
+                //                    } catch {
+                //                        showScoringError = true
+                //                    }
+                //                } label: {
+                //                    Image(systemName: "minus")
+                //                        .foregroundStyle(
+                //                            side.color
+                //                        )
+                //                }
+                //                Spacer()
+                //
+                //                Spacer()
+                Button {
+                    //                    guard !match.isEnd else { return }
+
+                    match.addPoint(side)
+                } label: {
+                    Image(systemName: "plus")
+                        .foregroundStyle(
+                            side.color
+                        )
+                }
+                Spacer()
+            }
+            .padding(8)
+            .glassEffect(.regular, in: .capsule)
+            //            .disabled(match.status != .inProgress || match.isEnd)
 
         }
-        .alert("Não foi possível atualizar o placar", isPresented: $showScoringError) {
+        .alert(
+            "Não foi possível atualizar o placar",
+            isPresented: $showScoringError
+        ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("A partida não tem um game ativo disponível para alterar a pontuação.")
+            Text(
+                "A partida não tem um game ativo disponível para alterar a pontuação."
+            )
         }
     }
 }

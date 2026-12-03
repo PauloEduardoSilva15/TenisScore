@@ -24,9 +24,9 @@ struct MatchView: View {
                     .fontWeight(.semibold)
 
                 HStack(spacing: 16) {
-                    MatchScoreView(match: match, teamColor: .team1)
+                    MatchScoreView(match: match, side: .a)
 
-                    MatchScoreView(match: match, teamColor: .team2)
+                    MatchScoreView(match: match, side: .b)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 

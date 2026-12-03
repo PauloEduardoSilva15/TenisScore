@@ -9,20 +9,21 @@ import SwiftUI
 
 struct WinnerCardView: View {
     let match: Match
-//
-//    var typeText: String {
-//        switch result {
-//        case .match:
-//            return "Fim da Partida"
-//        case .game(_, let number):
-//            return "Fim do \(number)º Game"
-//        case .set(_, let number):
-//            return "Fim do \(number)º Set"
-//        }
-//    }
+    let type: WinnerCardType
+
+    var typeText: String {
+        switch type {
+        case .match:
+            return "Fim da Partida"
+        case .game(let number):
+            return "Fim do \(number)º Game"
+        case .set(let number):
+            return "Fim do \(number)º Set"
+        }
+    }
 
 //    private var winnerName: String {
-//        switch result {
+//        switch type {
 //        case .game(let name, _), .set(let name, _), .match(let name):
 //            return name
 //        }
@@ -41,29 +42,30 @@ struct WinnerCardView: View {
 
             }
 
-//            if !result.isMatch {
-//                Divider()
-//                    .padding(.trailing)
-//                    .padding(.leading)
-//                if let server = match.activeSet?.activeGame?.whoServes {
-//                    HStack(spacing: 1) {
-//                        Text("Próximo a sacar: \(server.name)")
-//                            .font(.headline)
-//                            .bold()
-//                        Image(systemName: "figure.tennis")
-//                    }
-//                }
-//                if let gameNumber = match.activeSet?.curGameNum,
-//                   gameNumber != 1 && gameNumber % 2 == 1 {
-//                    Text("Troquem o lado da quadra")
-//                }
-//            }
+            if type != .match {
+                Divider()
+                    .padding(.trailing)
+                    .padding(.leading)
+                    HStack(spacing: 1) {
+                        Text("Próximo a sacar: \(match.whoServes.name)")
+                            .font(.headline)
+                            .bold()
+                        Image(systemName: "figure.tennis")
+                    }
+                if match.curGameNum != 1 && match.curGameNum % 2 == 1 {
+                    Text("Troquem o lado da quadra")
+                }
+            }
 
         }
         .padding()
         .glassEffect(.regular, in: .rect(cornerRadius: 30))
         .frame(height: 200)
     }
+}
+
+enum WinnerCardType: Equatable {
+    case game(number: Int), set(number: Int), match
 }
 
 //#Preview {
