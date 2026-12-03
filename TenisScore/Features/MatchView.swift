@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MatchView: View {
-    @Environment(AppRouter.self) private var router
+//    @Environment(AppRouter.self) private var router
 
     let match: Match
 
@@ -24,33 +24,19 @@ struct MatchView: View {
                     .fontWeight(.semibold)
 
                 HStack(spacing: 16) {
-                    MatchScoreView(
-                        side: match.teamA,
-                        match: match,
-                        teamColor: .team1,
-                        onWin: { result in
-                            router.push(.endStageView(match: match, result: result))
-                        }
-                    )
+                    MatchScoreView(match: match, teamColor: .team1)
 
-                    MatchScoreView(
-                        side: match.teamB,
-                        match: match,
-                        teamColor: .team2,
-                        onWin: { result in
-                            router.push(.endStageView(match: match, result: result))
-                        }
-                    )
+                    MatchScoreView(match: match, teamColor: .team2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                if let server = match.activeSet?.activeGame?.whoServes {
-                    ServeTextCapsule(
-                        server.name,
-                        teamColor: match.teamA.players.contains { $0.id == server.id }
-                            ? .team1 : .team2
-                    )
-                }
+//                if let server = match.whoServes {
+//                    ServeTextCapsule(
+//                        server.name,
+//                        teamColor: match.teamA.players.contains { $0.id == server.id }
+//                            ? .team1 : .team2
+//                    )
+//                }
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))
@@ -64,20 +50,20 @@ struct MatchView: View {
     }
 }
 
-#Preview {
-    if let match = try? Match(
-        players: [
-            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-            Player(name: "Igor"),
-        ],
-        playerQuantity: .pairs,
-        setQuantity: .three
-    ) {
-        NavigationStack {
-            MatchView(match: match)
-        }
-        .environment(AppRouter())
-    } else {
-        Text("Unable to create the preview match.")
-    }
-}
+//#Preview {
+//    if let match = try? Match(
+//        players: [
+//            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
+//            Player(name: "Igor"),
+//        ],
+//        playerQuantity: .pairs,
+//        setQuantity: .three
+//    ) {
+//        NavigationStack {
+//            MatchView(match: match)
+//        }
+//        .environment(AppRouter())
+//    } else {
+//        Text("Unable to create the preview match.")
+//    }
+//}

@@ -102,6 +102,7 @@ struct Match {
     var teamB: [String]
     var rules: MatchRules
     private(set) var history = PointHistory()
+    var whoServes: Side = .a
     
     init(teamA: [String], teamB: [String], rules: MatchRules) {
         self.teamA = teamA
