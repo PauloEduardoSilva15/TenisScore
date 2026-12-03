@@ -8,9 +8,11 @@
 import SwiftUI
 
 struct MatchScoreView: View {
-    var match: Match
+//    var match: Match
+    let viewModel: MatchViewModel
     let side: Side
-
+    
+    
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
 
     @State private var showScoringError = false
@@ -27,11 +29,11 @@ struct MatchScoreView: View {
         VStack {
             VStack {
                 Spacer(minLength: 0)
-                Text("\(match.getTeam(by: side))")
+                Text("\(viewModel.getTeam(by: side))")
                     .font(.callout)
                     .fontWeight(.semibold)
                 Text(
-                    match.score.points(for: side),
+                    viewModel.match.score.points(for: side),
                     format: .number
                 )
                 .font(
@@ -76,7 +78,7 @@ struct MatchScoreView: View {
                 Button {
                     //                    guard !match.isEnd else { return }
 
-                    match.addPoint(side)
+                    viewModel.addPoint(side)
                 } label: {
                     Image(systemName: "plus")
                         .foregroundStyle(
