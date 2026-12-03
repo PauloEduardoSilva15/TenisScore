@@ -7,7 +7,7 @@
 
 import Foundation
 import SwiftUI
-import Playgrounds
+import Observation
 
 
 /// One of the two sides of a match.
@@ -77,20 +77,30 @@ class PointHistory {
 /// Match não guarda mais o placar. Ele guarda o histórico, e o placar é recontado a partir dele.
 class Score {
     /// Inicia o placar Score com a pontuação de pontos, games e sets zerada para cada time.
-    private(set) var pontoA = 0, pontoB = 0
+    private(set) var pointA = 0, pointB = 0
     private(set) var gameA = 0, gameB = 0
     private(set) var setA = 0, setB = 0
+    
+    /// Whether sets are decided by a tie-break at 6-6.
+    private let usesTieBreak: Bool
+
+    /// Whether the current game is a tie-break.
+    var isTieBreak: Bool { usesTieBreak && gameA == 6 && gameB == 6 }
+
+    init(usesTieBreak: Bool = true) {
+        self.usesTieBreak = usesTieBreak
+    }
 
     /// Função que adiciona pontos para um time a partir do lado que pontuou.
     ///
     /// Também verifica se há condição para vencer um game.
     func add(_ side: Side) {
-        if side == .a { pontoA += 1 } else { pontoB += 1 }
+        if side == .a { pointA += 1 } else { pointB += 1 }
         gameWon()
     }
     
     func points(for side: Side) -> Int {
-        return side == .a ? pontoA : pontoB
+        return side == .a ? pointA : pointB
     }
     
     func games(for side: Side) -> Int {
@@ -107,18 +117,24 @@ class Score {
     /// abs() retorna o valor absoluto (positivo) do resultado. Se resultado for -4, abs retorna 4.
     /// Também verifica se há condição de alguém vencer um set.
     /// Closes the game when a side has at least 4 points and leads by 2.
+    /// Closes a game (4 points) or tie-break (7 points), both with a lead of 2.
     private func gameWon() {
-        guard max(pontoA, pontoB) >= 4, abs(pontoA - pontoB) >= 2 else { return }
-        if pontoA > pontoB { gameA += 1 } else { gameB += 1 }
-        pontoA = 0
-        pontoB = 0
-        setWon()
+        let wasTieBreak = isTieBreak
+        let minimum = wasTieBreak ? 7 : 4
+        guard max(pointA, pointB) >= minimum, abs(pointA - pointB) >= 2 else { return }
+        if pointA > pointB { gameA += 1 } else { gameB += 1 }
+        pointA = 0
+        pointB = 0
+        setWon(byTieBreak: wasTieBreak)
     }
 
     /// Verifica se alguém venceu o set
-    private func setWon() {
-        guard gameA == 6 || gameB == 6 else { return }
-        if gameA == 6 { setA += 1 } else { setB += 1 }
+    /// Closes the set after a tie-break, or at 6 games with a lead of 2.
+    private func setWon(byTieBreak: Bool) {
+        guard byTieBreak || (max(gameA, gameB) >= 6 && abs(gameA - gameB) >= 2) else { return }
+//        guard gameA == 6 || gameB == 6 else { return }
+        if gameA > gameB { setA += 1 } else { setB += 1 }
+//        if gameA == 6 { setA += 1 } else { setB += 1 }
         gameA = 0
         gameB = 0
     }
@@ -127,6 +143,7 @@ class Score {
 /// Class do jogo em si.
 ///
 /// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
+@Observable
 class Match {
     var teamA: [String]
     var teamB: [String]
@@ -140,7 +157,7 @@ class Match {
     }
     
     var score: Score {
-        var score = Score()
+        var score = Score(usesTieBreak: rules.usesTieBreak)
         for side in self.history.points {
             score.add(side)
         }
