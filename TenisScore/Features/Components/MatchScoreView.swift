@@ -85,6 +85,7 @@ struct MatchScoreView: View {
                             side.color
                         )
                 }
+                .disabled(viewModel.isFinished)
                 Spacer()
             }
             .padding(8)

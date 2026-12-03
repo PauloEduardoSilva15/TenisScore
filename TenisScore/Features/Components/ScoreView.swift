@@ -14,7 +14,7 @@ struct ScoreView: View {
     var body: some View {
         VStack(alignment: .center) {
             Spacer()
-            Text("Placar")
+            Text(viewModel.winner.map { "\($0.name) venceu!" } ?? "Placar")
                 .font(.title)
                 .bold()
                 .foregroundStyle(

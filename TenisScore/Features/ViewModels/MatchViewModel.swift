@@ -17,16 +17,24 @@ final class MatchViewModel {
         self.match = match
     }
     
+    /// The side that won the match, if any.
+    var winner: Side? { match.winner }
+
+    /// Whether the match is over.
+    var isFinished: Bool { match.isFinished }
+
     func getTeam(by side: Side) -> [String] {
         return side == .a ? match.teamA : match.teamB
     }
     
+    /// Records a point, unless the match is already over.
+    ///
+    /// - Parameter side: The side that won the point.
     func addPoint(_ side: Side) {
+        guard !isFinished else { return }
         match.history.record(side)
-//        print(match.score.pointA)
-//        print("game: \(match.score.gameA)")
-//        print("set: \(match.score.setA)")
     }
+
     func undo() { match.history.undo() }
     func redo() { match.history.redo() }
 }

@@ -161,6 +161,20 @@ class Match {
     
     var whoServes: Side
     
+    /// The side that won the match, or `nil` while it is still being played.
+    ///
+    /// A side wins after reaching ``MatchRules/BestOf/setsToWin`` sets.
+    var winner: Side? {
+        let score = score
+        let target = rules.bestOf.setsToWin
+        if score.setA >= target { return .a }
+        if score.setB >= target { return .b }
+        return nil
+    }
+
+    /// Whether the match already has a winner.
+    var isFinished: Bool { winner != nil }
+    
     var curGameNum: Int {
         self.score.gameA + self.score.gameB + 1
     }
