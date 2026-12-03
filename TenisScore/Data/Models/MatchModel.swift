@@ -17,7 +17,7 @@ enum Side: Codable {
 }
 
 /// Rules chosen before the match starts.
-struct MatchRules: Codable, Equatable {
+struct MatchRules: Codable, Equatable, Hashable {
     enum BestOf: Int, Codable {
         case three = 3, five = 5
 
@@ -32,7 +32,7 @@ struct MatchRules: Codable, Equatable {
 
 /// The record of who won each point, with undo and redo.
 /// Há um detalhe: se você desfizer e marcar um ponto novo, o undone é apagado. Senão, o refazer traria de volta um ponto de um "futuro" que não existe mais.
-struct PointHistory: Codable, Equatable {
+struct PointHistory: Codable, Equatable, Hashable {
     /// Points in the order they were played.
     private(set) var points: [Side] = []
     private var undone: [Side] = []
@@ -97,7 +97,7 @@ struct Score {
 /// Struct do jogo em si.
 ///
 /// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
-struct Match {
+struct Match: Hashable {
     var teamA: [String]
     var teamB: [String]
     var rules: MatchRules
