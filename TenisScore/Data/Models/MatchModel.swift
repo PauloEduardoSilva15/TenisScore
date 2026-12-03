@@ -124,7 +124,7 @@ class Score {
     }
 }
 
-/// Struct do jogo em si.
+/// Class do jogo em si.
 ///
 /// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
 class Match {
@@ -133,33 +133,34 @@ class Match {
     var rules: MatchRules
     private(set) var history = PointHistory()
     
-    #warning("Preencher essas variaveis!!")
-    /* */
-    var whoServes: Side = .a
-    var curGameNum: Int = 0
-    /* */
+    var whoServes: Side
     
-    init(teamA: [String], teamB: [String], rules: MatchRules) {
-        self.teamA = teamA
-        self.teamB = teamB
-        self.rules = rules
+    var curGameNum: Int {
+        self.score.gameA + self.score.gameB + 1
     }
     
     var score: Score {
         var score = Score()
-        for side in history.points {
+        for side in self.history.points {
             score.add(side)
         }
         return score
     }
     
-    func getTeam(by side: Side) -> [String] {
-        return side == .a ? teamA : teamB
+    init(teamA: [String], teamB: [String], rules: MatchRules) {
+        self.teamA = teamA
+        self.teamB = teamB
+        self.rules = rules
+        self.whoServes = rules.firstServer
     }
     
-    func addPoint(_ side: Side) { history.record(side) }
-    func undo() { history.undo() }
-    func redo() { history.redo() }
+    func getTeam(by side: Side) -> [String] {
+        return side == .a ? self.teamA : self.teamB
+    }
+    
+    func addPoint(_ side: Side) { self.history.record(side) }
+    func undo() { self.history.undo() }
+    func redo() { self.history.redo() }
 }
 
 
