@@ -25,8 +25,8 @@ struct GameTests {
     /// Checks the current points and the games of the set.
     private func expect(_ score: Score, points: (Int, Int), games: (Int, Int),
                         sourceLocation: SourceLocation = #_sourceLocation) {
-        #expect(score.pontoA == points.0, sourceLocation: sourceLocation)
-        #expect(score.pontoB == points.1, sourceLocation: sourceLocation)
+        #expect(score.pointA == points.0, sourceLocation: sourceLocation)
+        #expect(score.pointB == points.1, sourceLocation: sourceLocation)
         #expect(score.gameA == games.0, sourceLocation: sourceLocation)
         #expect(score.gameB == games.1, sourceLocation: sourceLocation)
     }
@@ -63,5 +63,37 @@ struct GameTests {
         match.undo()
 
         expect(match.score, points: (3, 0), games: (0, 0))
+    }
+}
+
+struct SetTests {
+    private func add(_ count: Int, _ side: Side, to score: inout Score) {
+        for _ in 0..<count { score.add(side) }
+    }
+
+    /// Builds a score at the given games, starting from 5-5.
+    private func sixAll(usesTieBreak: Bool) -> Score {
+        var score = Score(usesTieBreak: usesTieBreak)
+        add(20, .a, to: &score) // 5-0
+        add(20, .b, to: &score) // 5-5
+        add(4, .a, to: &score)  // 6-5
+        add(4, .b, to: &score)  // 6-6
+        return score
+    }
+
+    @Test func tieBreakNeedsSevenPoints() {
+        var score = sixAll(usesTieBreak: true)
+        add(6, .a, to: &score)
+        #expect(score.setA == 0)
+        add(1, .a, to: &score)
+        #expect(score.setA == 1)
+    }
+
+    @Test func withoutTieBreakSetNeedsTwoGameLead() {
+        var score = sixAll(usesTieBreak: false)
+        add(4, .a, to: &score) // 7-6
+        #expect(score.setA == 0)
+        add(4, .a, to: &score) // 8-6
+        #expect(score.setA == 1)
     }
 }
