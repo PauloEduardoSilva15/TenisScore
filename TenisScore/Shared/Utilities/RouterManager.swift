@@ -40,8 +40,8 @@ struct RouterManager: View {
 //        case .endStageView(let match, let result):
 //            EndStageView(match: match, result: result)
 //            
-//        case .confirmMatchView(let match):
-//            ConfirmMatchView(match: match)
+        case .confirmMatchView(let match):
+            ConfirmMatchView(match: match)
         }
     }
 }
