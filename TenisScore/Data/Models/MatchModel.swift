@@ -50,26 +50,28 @@ struct MatchRules: Codable, Equatable, Hashable {
 }
 
 /// The record of who won each point, with undo and redo.
+///
+/// Recording a new point discards the redo stack.
 /// Há um detalhe: se você desfizer e marcar um ponto novo, o undone é apagado. Senão, o refazer traria de volta um ponto de um "futuro" que não existe mais.
-class PointHistory: Codable {
+struct PointHistory: Codable {
     /// Points in the order they were played.
     private(set) var points: [Side] = []
     private var undone: [Side] = []
 
     /// Adds a point and discards anything that could be redone.
-    func record(_ side: Side) {
+    mutating func record(_ side: Side) {
         points.append(side)
         undone.removeAll()
     }
 
     /// Removes the last point, if there is one.
-    func undo() {
+    mutating func undo() {
         guard let last = points.popLast() else { return }
         undone.append(last)
     }
 
     /// Restores the last undone point, if there is one.
-    func redo() {
+    mutating func redo() {
         guard let last = undone.popLast() else { return }
         points.append(last)
     }
@@ -150,7 +152,12 @@ class Match {
     var teamA: [String]
     var teamB: [String]
     var rules: MatchRules
-    private(set) var history = PointHistory()
+    
+    /// The record of who won each point.
+    ///
+    /// - Important: Read freely, but change it only through ``MatchViewModel``,
+    ///   which is responsible for enforcing the match rules.
+    var history = PointHistory()
     
     var whoServes: Side
     
@@ -174,13 +181,13 @@ class Match {
         self.whoServes = rules.firstServer
     }
     
-    func getTeam(by side: Side) -> [String] {
-        return side == .a ? self.teamA : self.teamB
-    }
-    
-    func addPoint(_ side: Side) { self.history.record(side) }
-    func undo() { self.history.undo() }
-    func redo() { self.history.redo() }
+//    func getTeam(by side: Side) -> [String] {
+//        return side == .a ? self.teamA : self.teamB
+//    }
+//    
+//    func addPoint(_ side: Side) { self.history.record(side) }
+//    func undo() { self.history.undo() }
+//    func redo() { self.history.redo() }
 }
 
 //#Playground {
