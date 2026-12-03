@@ -118,28 +118,12 @@ struct NewMatchView: View {
             }
             .padding(.horizontal)
 
-//            ConfirmButton("Iniciar partida") {
-//                let playerNames = names.prefix(playerQuantity.totalPlayers).map
-//                {
-//                    $0.trimmingCharacters(in: .whitespacesAndNewlines)
-//                }
-//                guard playerNames.allSatisfy({ !$0.isEmpty }) else {
-//                    showInvalidInputsAlert = true
-//                    return
-//                }
-//
-//                do {
-//                    let match = try Match(
-//                        players: playerNames.map { Player(name: $0) },
-//                        playerQuantity: playerQuantity,
-//                        setQuantity: sets
-//                    )
-//                    router.push(.confirmMatchView(match: match))
-//                } catch {
-//                    fatalError("Falha ao criar novo modelo")
-//                }
-//            }
-//            .padding()
+            ConfirmButton("Iniciar partida") {
+                let rules: MatchRules = MatchRules(bestOf: bestOf, usesTieBreak: false, firstServer: .a)
+                var match = Match(teamA: teamA, teamB: teamB, rules: rules)
+                router.push(.confirmMatchView(match: match))
+            }
+            .padding()
         }
         .scrollDismissesKeyboard(.immediately)
         .background {
