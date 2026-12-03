@@ -58,7 +58,7 @@ struct GameTests {
     @Test func undoReopensWonGame() {
         let rules = MatchRules(bestOf: .three, usesTieBreak: true, firstServer: .a)
         var match = Match(teamA: ["A"], teamB: ["B"], rules: rules)
-        for _ in 1...4 { match.addPoint(.a) }
+        for _ in 1...4 { match.history.addPoint(.a) }
 
         match.undo()
 
@@ -97,3 +97,57 @@ struct SetTests {
         #expect(score.setA == 1)
     }
 }
+
+//struct MatchEndTests {
+//    let container: ModelContainer
+//
+//    init() throws {
+//        container = try ModelContainer(
+//            for: Match.self,
+//            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+//        )
+//    }
+//
+//    private func makeViewModel(_ bestOf: MatchRules.BestOf) -> MatchViewModel {
+//        let match = Match(
+//            teamA: ["Ana"], teamB: ["Bia"],
+//            rules: MatchRules(bestOf: bestOf, usesTieBreak: true, firstServer: .a)
+//        )
+//        container.mainContext.insert(match)
+//        return MatchViewModel(match: match)
+//    }
+//
+//    /// A set won to love takes 24 points (6 games of 4).
+//    private func winSets(_ count: Int, for side: Side, in viewModel: MatchViewModel) {
+//        for _ in 0..<(count * 24) { viewModel.addPoint(side) }
+//    }
+//
+//    @Test(arguments: MatchRules.BestOf.allCases)
+//    func endsOnlyAtRequiredSets(bestOf: MatchRules.BestOf) {
+//        let viewModel = makeViewModel(bestOf)
+//
+//        winSets(bestOf.setsToWin - 1, for: .b, in: viewModel)
+//        #expect(!viewModel.isFinished)
+//
+//        winSets(1, for: .b, in: viewModel)
+//        #expect(viewModel.winner == .b)
+//    }
+//
+//    @Test func ignoresPointsAfterTheEnd() {
+//        let viewModel = makeViewModel(.three)
+//        winSets(2, for: .a, in: viewModel)
+//
+//        viewModel.addPoint(.b)
+//
+//        #expect(viewModel.match.history.points.count == 48)
+//    }
+//
+//    @Test func undoReopensTheMatch() {
+//        let viewModel = makeViewModel(.three)
+//        winSets(2, for: .a, in: viewModel)
+//
+//        viewModel.undo()
+//
+//        #expect(!viewModel.isFinished)
+//    }
+//}
