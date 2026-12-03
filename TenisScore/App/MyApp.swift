@@ -34,10 +34,7 @@ import SwiftUI
                 }
             }
             .environment(router)
-            //            .modelContainer(for: [
-            //                Match.self, MatchSet.self, Game.self,
-            //                GameSidePoints.self, MatchSide.self, Player.self
-            //            ])
+            .modelContainer(Persistence.container)
         }
     }
 }

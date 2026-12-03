@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import SwiftData
 import Observation
 
 
@@ -50,7 +51,7 @@ struct MatchRules: Codable, Equatable, Hashable {
 
 /// The record of who won each point, with undo and redo.
 /// Há um detalhe: se você desfizer e marcar um ponto novo, o undone é apagado. Senão, o refazer traria de volta um ponto de um "futuro" que não existe mais.
-class PointHistory {
+class PointHistory: Codable {
     /// Points in the order they were played.
     private(set) var points: [Side] = []
     private var undone: [Side] = []
@@ -143,8 +144,9 @@ class Score {
 /// Class do jogo em si.
 ///
 /// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
-@Observable
+@Model
 class Match {
+    var id: UUID
     var teamA: [String]
     var teamB: [String]
     var rules: MatchRules
@@ -165,6 +167,7 @@ class Match {
     }
     
     init(teamA: [String], teamB: [String], rules: MatchRules) {
+        self.id = UUID()
         self.teamA = teamA
         self.teamB = teamB
         self.rules = rules
@@ -178,18 +181,6 @@ class Match {
     func addPoint(_ side: Side) { self.history.record(side) }
     func undo() { self.history.undo() }
     func redo() { self.history.redo() }
-}
-
-
-
-extension Match: Hashable {
-    static func == (lhs: Match, rhs: Match) -> Bool {
-        lhs === rhs
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(ObjectIdentifier(self))
-    }
 }
 
 //#Playground {
