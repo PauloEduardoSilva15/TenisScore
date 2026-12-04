@@ -8,6 +8,15 @@
 import Foundation
 import Observation
 
+struct StageResult: Hashable {
+    enum Stage: Hashable {
+        case game(number: Int), set(number: Int), match
+    }
+
+    let stage: Stage
+    let winner: Side
+}
+
 @MainActor
 @Observable
 final class MatchViewModel {
@@ -42,11 +51,32 @@ final class MatchViewModel {
     /// Records a point, unless the match is already over.
     ///
     /// - Parameter side: The side that won the point.
-    func addPoint(_ side: Side) {
-        guard !isFinished else { return }
+    @discardableResult
+    func addPoint(_ side: Side) -> StageResult? {
+        guard !isFinished else { return nil }
         match.history.record(side)
+        return result(afterPointWonBy: side)
     }
 
     func undo() { match.history.undo() }
-    func redo() { match.history.redo() }
+    @discardableResult
+    func redo() -> StageResult? {
+        guard let side = match.history.redo() else { return nil }
+        return result(afterPointWonBy: side)
+    }
+
+    private func result(afterPointWonBy side: Side) -> StageResult? {
+        let score = match.score
+        // A game-winning point resets both point counters, including in a tie-break.
+        guard score.pointA == 0 && score.pointB == 0 else { return nil }
+
+        let games = score.gameA + score.gameB
+        if games > 0 {
+            return StageResult(stage: .game(number: games), winner: side)
+        }
+        if max(score.setA, score.setB) == match.rules.bestOf.setsToWin {
+            return StageResult(stage: .match, winner: side)
+        }
+        return StageResult(stage: .set(number: score.setA + score.setB), winner: side)
+    }
 }

@@ -9,10 +9,10 @@ import SwiftUI
 
 struct WinnerCardView: View {
     let match: Match
-    let type: WinnerCardType
+    let result: StageResult
 
     var typeText: String {
-        switch type {
+        switch result.stage {
         case .match:
             return "Fim da Partida"
         case .game(let number):
@@ -22,19 +22,18 @@ struct WinnerCardView: View {
         }
     }
 
-//    private var winnerName: String {
-//        switch type {
-//        case .game(let name, _), .set(let name, _), .match(let name):
-//            return name
-//        }
-//    }
+    private var winnerName: String {
+        let players = result.winner == .a ? match.teamA : match.teamB
+        let name = players.filter { !$0.isEmpty }.joined(separator: " · ")
+        return name.isEmpty ? result.winner.name : name
+    }
 
     var body: some View {
         VStack(spacing: 18) {
-            Text("Text aqu")
+            Text(typeText)
                 .font(.subheadline)
             HStack {
-                Text("Vitória de Vencedor")
+                Text("Vitória de \(winnerName)")
                     .bold()
                     .font(.title2)
                 
@@ -42,7 +41,7 @@ struct WinnerCardView: View {
 
             }
 
-            if type != .match {
+            if result.stage != .match {
                 Divider()
                     .padding(.trailing)
                     .padding(.leading)
@@ -64,9 +63,6 @@ struct WinnerCardView: View {
     }
 }
 
-enum WinnerCardType: Equatable {
-    case game(number: Int), set(number: Int), match
-}
 
 //#Preview {
 //    if let match = try? Match(

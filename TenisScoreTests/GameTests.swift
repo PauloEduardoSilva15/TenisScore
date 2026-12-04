@@ -57,12 +57,44 @@ struct GameTests {
 
     @Test func undoReopensWonGame() {
         let rules = MatchRules(bestOf: .three, usesTieBreak: true, firstServer: .a)
-        var match = Match(teamA: ["A"], teamB: ["B"], rules: rules)
-        for _ in 1...4 { match.history.addPoint(.a) }
+        let match = Match(teamA: ["A"], teamB: ["B"], rules: rules)
+        let viewModel = MatchViewModel(match: match)
+        for _ in 1...4 { viewModel.addPoint(.a) }
 
-        match.undo()
+        viewModel.undo()
 
         expect(match.score, points: (3, 0), games: (0, 0))
+        #expect(viewModel.redo() == StageResult(stage: .game(number: 1), winner: .a))
+        #expect(viewModel.redo() == nil)
+    }
+
+    @Test(arguments: MatchRules.BestOf.allCases)
+    func winningPointReportsTheHighestCompletedStage(bestOf: MatchRules.BestOf) {
+        let rules = MatchRules(bestOf: bestOf, usesTieBreak: true, firstServer: .a)
+        let viewModel = MatchViewModel(match: Match(teamA: ["A"], teamB: ["B"], rules: rules))
+
+        for set in 1...bestOf.setsToWin {
+            for game in 1...6 {
+                for _ in 1...3 {
+                    #expect(viewModel.addPoint(.b) == nil)
+                }
+                let expected: StageResult.Stage = game < 6 ? .game(number: game)
+                    : (set == bestOf.setsToWin ? .match : .set(number: set))
+                #expect(viewModel.addPoint(.b) == StageResult(stage: expected, winner: .b))
+            }
+        }
+        #expect(viewModel.addPoint(.a) == nil)
+    }
+
+    @Test func tieBreakReportsTheCompletedSet() {
+        let rules = MatchRules(bestOf: .three, usesTieBreak: true, firstServer: .b)
+        let viewModel = MatchViewModel(match: Match(teamA: ["A"], teamB: ["B"], rules: rules))
+        for _ in 1...6 {
+            for _ in 1...4 { viewModel.addPoint(.a) }
+            for _ in 1...4 { viewModel.addPoint(.b) }
+        }
+        for _ in 1...6 { #expect(viewModel.addPoint(.a) == nil) }
+        #expect(viewModel.addPoint(.a) == StageResult(stage: .set(number: 1), winner: .a))
     }
 }
 

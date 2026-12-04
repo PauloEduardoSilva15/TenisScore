@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MatchView: View {
-    //    @Environment(AppRouter.self) private var router
+    @Environment(AppRouter.self) private var router
 
     //    @Environment(MatchViewModel.self) private var viewModel
     private var viewModel: MatchViewModel
@@ -30,13 +30,13 @@ struct MatchView: View {
 
                 HStack(spacing: 16) {
                     Button {
-                        viewModel.addPoint(.a)
+                        presentResult(viewModel.addPoint(.a))
                     } label: {
                         MatchScoreView(viewModel: viewModel, side: .a)
                     }
 
                     Button {
-                        viewModel.addPoint(.b)
+                        presentResult(viewModel.addPoint(.b))
                     } label: {
                         MatchScoreView(viewModel: viewModel, side: .b)
                     }
@@ -67,12 +67,17 @@ struct MatchView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    viewModel.redo()
+                    presentResult(viewModel.redo())
                 } label: {
                     Image(systemName: "arrow.uturn.forward")
                 }
             }
         }
+    }
+
+    private func presentResult(_ result: StageResult?) {
+        guard let result else { return }
+        router.push(.endStageView(match: viewModel.match, result: result))
     }
 }
 

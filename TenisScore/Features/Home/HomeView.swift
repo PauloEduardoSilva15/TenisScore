@@ -36,7 +36,9 @@ struct HomeView: View {
                 LazyVStack(spacing: 16) {
                     ForEach(viewModel.matches) { match in
                         Button {
-                            router.push(.matchView(match: match))
+                            if !match.isFinished {
+                                router.push(.matchView(match: match))
+                            }
                         } label: {
                             MatchViewComponent(match: match)
                                 .padding()

@@ -12,7 +12,7 @@ struct EndStageView: View {
     @Environment(AppRouter.self) private var router
 
     let match: Match
-    let type: WinnerCardType
+    let result: StageResult
 
     @State private var trigger: Int = 40
 
@@ -21,9 +21,9 @@ struct EndStageView: View {
             AppBackgroundImg(Image("AppBackgroundImg"))
 
             VStack(spacing: 250) {
-                WinnerCardView(match: match, type: type)
-                ConfirmButton(type == .match ? "Voltar para o começo" : "Continuar partida") {
-                    if type == .match {
+                WinnerCardView(match: match, result: result)
+                ConfirmButton(result.stage == .match ? "Voltar para o começo" : "Continuar partida") {
+                    if result.stage == .match {
                         router.popAll()
                     } else {
                         router.pop()
