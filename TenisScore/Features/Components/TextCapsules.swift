@@ -25,6 +25,7 @@ struct ServeTextCapsule: View {
                 .foregroundStyle(.textWhiteBg)
             Image(systemName: "figure.tennis")
                 .padding(.trailing)
+                .foregroundStyle(.textWhiteBg)
         }
         .frame(minWidth: 205, minHeight: 39)
         .background{

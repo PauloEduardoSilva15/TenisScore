@@ -12,7 +12,7 @@ import Observation
 
 
 /// One of the two sides of a match.
-enum Side: Codable {
+nonisolated enum Side: Codable {
     case a, b
     /// The other side.
     var opponent: Side { self == .a ? .b : .a}
@@ -21,13 +21,13 @@ enum Side: Codable {
         self == .a ? "Team A" : "Team B"
     }
     
-    var color: Color {
+    @MainActor var color: Color {
         self == .a ? .team1 : .team2
     }
 }
 
 /// Rules chosen before the match starts.
-struct MatchRules: Codable, Equatable, Hashable {
+nonisolated struct MatchRules: Codable, Equatable, Hashable {
     enum BestOf: Int, Codable, Identifiable, CaseIterable {
         case three = 3, five = 5
 
@@ -53,7 +53,7 @@ struct MatchRules: Codable, Equatable, Hashable {
 ///
 /// Recording a new point discards the redo stack.
 /// Há um detalhe: se você desfizer e marcar um ponto novo, o undone é apagado. Senão, o refazer traria de volta um ponto de um "futuro" que não existe mais.
-struct PointHistory: Codable {
+nonisolated struct PointHistory: Codable {
     /// Points in the order they were played.
     private(set) var points: [Side] = []
     private var undone: [Side] = []
@@ -78,7 +78,7 @@ struct PointHistory: Codable {
 }
 
 /// Match não guarda mais o placar. Ele guarda o histórico, e o placar é recontado a partir dele.
-class Score {
+nonisolated class Score {
     /// Inicia o placar Score com a pontuação de pontos, games e sets zerada para cada time.
     private(set) var pointA = 0, pointB = 0
     private(set) var gameA = 0, gameB = 0

@@ -10,7 +10,8 @@ import SwiftUI
 
 struct ConfirmMatchView: View {
     @Environment(AppRouter.self) private var router
-//    @Environment(\.modelContext) private var modelContext
+    @Environment(\.modelContext) private var modelContext
+    @State private var showSaveError = false
 
     let match: Match
 
@@ -45,7 +46,12 @@ struct ConfirmMatchView: View {
             Spacer()
 
             ConfirmButton("Iniciar primeiro Game") {
-//                modelContext.insert(match)
+                do {
+                    try MatchRepository(context: modelContext).save(match)
+                } catch {
+                    showSaveError = true
+                    return
+                }
                 withAnimation {
                     router.path = [.matchView(match: match)]
                 }
@@ -57,6 +63,9 @@ struct ConfirmMatchView: View {
             AppBackgroundImg(Image(.appBackgroundImg))
         }
         .navigationTitle("Informações da partida")
+        .alert("Não foi possível salvar a partida", isPresented: $showSaveError) {
+            Button("OK", role: .cancel) {}
+        }
         .toolbarTitleDisplayMode(.inlineLarge)
     }
 }

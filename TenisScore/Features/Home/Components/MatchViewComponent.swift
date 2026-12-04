@@ -14,7 +14,7 @@ struct MatchViewComponent: View {
     var body: some View {
         LiquidGlassCard {
             VStack {
-                headerSectionCard()
+                headerSectionCard(match: match)
                     .padding(.horizontal, paddingDefaultValueForThisView)
                     .padding(.top, paddingDefaultValueForThisView)
                 
@@ -23,13 +23,15 @@ struct MatchViewComponent: View {
                 bodySectionCard(match)
                     .padding()
                 
-                FooterSectionCard(viewPadding: paddingDefaultValueForThisView)
+                FooterSectionCard(winner: match.winner, viewPadding: paddingDefaultValueForThisView)
             }
         }
     }
 }
 
 struct headerSectionCard: View {
+    let match: Match
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack{
@@ -39,12 +41,9 @@ struct headerSectionCard: View {
                     .foregroundStyle(.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 
-                Text("24/Nov")
-                    .font(.subheadline)
-                    .foregroundStyle(.text)
             }
                         
-            Text("2 vs 2 ∙ 5 Sets")
+            Text("\(match.teamA.count) vs \(match.teamB.count) ∙ \(match.rules.bestOf.name)")
                 .font(.footnote)
                 .foregroundStyle(.text)
         }
@@ -77,15 +76,18 @@ struct bodySectionCard: View {
 struct FooterSectionCard: View {
     private let cardCornerRadius: CGFloat = 28
     
+    let winner: Side?
     let viewPadding: CGFloat
 
     var body: some View {
         HStack {
-            Text("Encerrada")
+            Text(winner == nil ? "Em andamento" : "Encerrada")
             Spacer()
-            HStack(spacing: 6){
-                Text("Time 1 venceu")
-                Image(systemName: "tennisball.fill")
+            if let winner {
+                HStack(spacing: 6) {
+                    Text(winner == .a ? "Time A venceu" : "Time B venceu")
+                    Image(systemName: "tennisball.fill")
+                }
             }
         }
         .font(.subheadline)
