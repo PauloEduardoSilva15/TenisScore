@@ -1,9 +1,50 @@
+import SwiftData
 import Testing
 @testable import TenisScore
 
 @Suite("Match completion and stage results")
 @MainActor
 struct MatchCompletionTests {
+    @Test func cancelledMatchStaysClosedAfterReload() throws {
+        let container = try ModelContainer(for: Match.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let repository = MatchRepository(context: container.mainContext)
+        let game = makeMatch()
+        try repository.save(game.match)
+        game.addPoint(.a)
+        game.addPoint(.b)
+        game.undo()
+        try game.cancel(using: repository)
+
+        let reader = MatchRepository(context: ModelContext(container))
+        let saved = try #require(try reader.fetch(by: game.match.id))
+        let reopened = MatchViewModel(match: saved)
+        #expect(saved.isCancelled)
+        #expect(reopened.isFinished)
+        #expect(reopened.winner == nil)
+        #expect(reopened.addPoint(.b) == nil)
+        #expect(saved.history.points == [.a])
+        reopened.undo()
+        #expect(saved.history.points == [.a])
+        #expect(reopened.redo() == nil)
+        #expect(saved.history.points == [.a])
+    }
+
+    @Test func cancellationSaveFailureLeavesMatchPlayable() throws {
+        enum SaveError: Error { case failed }
+        final class FailingRepository: MatchRepository {
+            override func save(_ match: Match) throws { throw SaveError.failed }
+        }
+        let container = try ModelContainer(for: Match.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let game = makeMatch()
+        game.addPoint(.a)
+        #expect(throws: SaveError.failed) {
+            try game.cancel(using: FailingRepository(context: container.mainContext))
+        }
+        #expect(!game.match.isCancelled)
+        game.addPoint(.b)
+        #expect(game.match.history.points == [.a, .b])
+    }
+
     @Test("One of the sides wins",
           arguments: [(0, MatchRules.BestOf.three), (1, .three), (0, .five), (1, .five)], [false, true])
     func oneOfTheSideWins(scenario: (Int, MatchRules.BestOf), tieBreaker: Bool) {

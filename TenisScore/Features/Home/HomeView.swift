@@ -38,13 +38,12 @@ struct HomeView: View {
                 LazyVStack(spacing: 16) {
                     ForEach(viewModel.matches) { match in
                         Button {
-                            if !match.isFinished {
-                                router.push(.matchView(match: match))
-                            }
+                            router.push(.matchView(match: match))
                         } label: {
                             MatchViewComponent(match: match)
-                                .padding()
+                                .padding(.horizontal)
                         }
+                        .disabled(match.isFinished)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
                                 do {

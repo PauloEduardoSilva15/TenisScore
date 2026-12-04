@@ -27,6 +27,7 @@ class Match {
     var teamAName: String = "Time A"
     var teamBName: String = "Time B"
     var rules: MatchRules
+    var isCancelled: Bool = false
     
     /// The record of who won each point.
     ///
@@ -40,6 +41,7 @@ class Match {
     ///
     /// A side wins after reaching ``MatchRules/BestOf/setsToWin`` sets.
     var winner: Side? {
+        guard !isCancelled else { return nil }
         let score = score
         let target = rules.bestOf.setsToWin
         if score.setA >= target { return .a }
@@ -47,8 +49,8 @@ class Match {
         return nil
     }
 
-    /// Whether the match already has a winner.
-    var isFinished: Bool { winner != nil }
+    /// A match ends when a side wins or the players cancel it.
+    var isFinished: Bool { isCancelled || winner != nil }
     
     var curGameNum: Int {
         self.score.gameA + self.score.gameB + 1

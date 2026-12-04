@@ -54,10 +54,24 @@ final class MatchViewModel {
         return result(afterPointWonBy: side)
     }
 
-    func undo() { match.history.undo() }
+    func cancel(using repository: MatchRepository) throws {
+        guard !isFinished else { return }
+        match.isCancelled = true
+        do {
+            try repository.save(match)
+        } catch {
+            match.isCancelled = false
+            throw error
+        }
+    }
+
+    func undo() {
+        guard !match.isCancelled else { return }
+        match.history.undo()
+    }
     @discardableResult
     func redo() -> StageResult? {
-        guard let side = match.history.redo() else { return nil }
+        guard !match.isCancelled, let side = match.history.redo() else { return nil }
         return result(afterPointWonBy: side)
     }
 

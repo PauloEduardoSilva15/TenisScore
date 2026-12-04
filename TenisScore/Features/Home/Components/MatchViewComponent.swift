@@ -23,7 +23,7 @@ struct MatchViewComponent: View {
                 bodySectionCard(match)
                     .padding()
                 
-                FooterSectionCard(winnerName: match.winner.map(match.teamName(for:)), viewPadding: paddingDefaultValueForThisView)
+                FooterSectionCard(match: match, viewPadding: paddingDefaultValueForThisView)
             }
         }
     }
@@ -76,18 +76,22 @@ struct bodySectionCard: View {
 struct FooterSectionCard: View {
     private let cardCornerRadius: CGFloat = 28
     
-    let winnerName: String?
+    let match: Match
     let viewPadding: CGFloat
 
     var body: some View {
         HStack {
-            Text(winnerName == nil ? "Em andamento" : "Encerrada")
-            Spacer()
-            if let winnerName {
-                HStack(spacing: 6) {
-                    Text("\(winnerName) venceu")
-                    Image(systemName: "tennisball.fill")
-                }
+            if match.isCancelled {
+                Text("Cancelada")
+                Spacer()
+            } else if let winner = match.winner {
+                Text("Encerrada")
+                Spacer()
+                Text("\(match.teamName(for: winner)) venceu")
+                Image(systemName: "tennisball.fill")
+            } else {
+                Text("Em andamento")
+                Spacer()
             }
         }
         .font(.subheadline)

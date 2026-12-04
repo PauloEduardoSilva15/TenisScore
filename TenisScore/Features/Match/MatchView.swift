@@ -6,12 +6,16 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct MatchView: View {
     @Environment(AppRouter.self) private var router
+    @Environment(\.modelContext) private var modelContext
 
-    //    @Environment(MatchViewModel.self) private var viewModel
     private var viewModel: MatchViewModel
+
+    @State private var showEndAlert = false
+    @State private var showCancelError = false
 
     init(match: Match) {
         self.viewModel = MatchViewModel(match: match)
@@ -48,6 +52,17 @@ struct MatchView: View {
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))
+
+            Button(role: .destructive) {
+                showEndAlert = true
+            } label: {
+                Text("Encerrar partida")
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+            }
+            .frame(maxWidth: .infinity)
+            .disabled(viewModel.isFinished)
         }
         .padding()
         .background {
@@ -70,6 +85,22 @@ struct MatchView: View {
                     Image(systemName: "arrow.uturn.forward")
                 }
             }
+        }
+        .alert("Encerrar partida?", isPresented: $showEndAlert) {
+            Button("Continuar jogando", role: .cancel) {}
+            Button("Encerrar", role: .destructive) {
+                do {
+                    try viewModel.cancel(using: MatchRepository(context: modelContext))
+                    router.popAll()
+                } catch {
+                    showCancelError = true
+                }
+            }
+        } message: {
+            Text("A partida ficará marcada como cancelada no histórico e não poderá ser retomada.")
+        }
+        .alert("Não foi possível encerrar a partida", isPresented: $showCancelError) {
+            Button("OK", role: .cancel) {}
         }
     }
 
