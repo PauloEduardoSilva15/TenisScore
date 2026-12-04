@@ -155,45 +155,6 @@ struct FormSectionTitle: View {
     }
 }
 
-/// A section with one editable name field per player.
-//struct PlayersSection: View {
-//    /// Selected match mode.
-//    let playerQuantity: MatchPlayerQuantity
-//    /// Typed names. Must always hold 4 slots.
-//    @Binding var names: [String]
-//
-//    var body: some View {
-//        VStack {
-//            ForEach(0..<playerQuantity.totalPlayers, id: \.self) { index in
-//                TextField("Jogador \(index + 1)", text: $names[index])
-//
-//                if index < playerQuantity.totalPlayers - 1 {
-//                    Divider()
-//                }
-//            }
-//        }
-//        .padding()
-//    }
-//}
-//
-//extension MatchPlayerQuantity {
-//    /// Total number of players in the match (both sides).
-//    var totalPlayers: Int { rawValue * 2 }
-//
-//    /// Returns the final player names, replacing blank ones with a default.
-//    /// - Parameter typed: Names typed by the user, in field order.
-//    /// - Returns: Exactly ``totalPlayers`` names.
-//    func resolvedNames(from typed: [String]) -> [String] {
-//        (0..<totalPlayers).map { index in
-//            let name =
-//                index < typed.count
-//                ? typed[index].trimmingCharacters(in: .whitespaces)
-//                : ""
-//            return name.isEmpty ? "Jogador \(index + 1)" : name
-//        }
-//    }
-//}
-
 #Preview {
     NavigationView {
         NewMatchView()

@@ -69,23 +69,3 @@ struct ConfirmMatchView: View {
         .toolbarTitleDisplayMode(.inlineLarge)
     }
 }
-
-//#Preview {
-//
-//    if let match = try? Match(
-//        players: [
-//            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-//            Player(name: "Igor"),
-//        ],
-//        playerQuantity: .pairs,
-//        setQuantity: .three
-//    ) {
-//        NavigationView {
-//            ConfirmMatchView(match: match)
-//        }
-//        .environment(AppRouter())
-//    } else {
-//        Text("Unable to create the preview match.")
-//    }
-//
-//}

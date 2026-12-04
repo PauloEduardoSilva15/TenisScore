@@ -80,21 +80,3 @@ struct MatchView: View {
         router.push(.endStageView(match: viewModel.match, result: result))
     }
 }
-
-//#Preview {
-//    if let match = try? Match(
-//        players: [
-//            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-//            Player(name: "Igor"),
-//        ],
-//        playerQuantity: .pairs,
-//        setQuantity: .three
-//    ) {
-//        NavigationStack {
-//            MatchView(match: match)
-//        }
-//        .environment(AppRouter())
-//    } else {
-//        Text("Unable to create the preview match.")
-//    }
-//}

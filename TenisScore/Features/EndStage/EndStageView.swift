@@ -41,17 +41,3 @@ struct EndStageView: View {
     }
 }
 
-//#Preview {
-//    if let match = try? Match(
-//        players: [Player(name: "Player 1"), Player(name: "Player 2")],
-//        playerQuantity: .singles,
-//        setQuantity: .three,
-//        randomizePlayers: false
-//    ) {
-//        EndStageView(
-//            match: match,
-//            result: .set(winnerName: match.teamA.name, setNumber: 1)
-//        )
-//        .environment(AppRouter())
-//    }
-//}

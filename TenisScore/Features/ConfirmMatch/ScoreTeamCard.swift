@@ -60,26 +60,3 @@ struct ScoreTeamCard: View {
         }
     }
 }
-
-//#Preview {
-//
-//    if let sides = try? MatchSide.makeSides(
-//        teamNames: ["Team 1", "Team 2"],
-//        players: ["Teste1", "Teste2"].map { Player(name: $0) },
-//        playerQuantity: .singles,
-//        randomizePlayers: true
-//    ) {
-//
-//        ZStack {
-//            Color(white: 0.1)
-//                .ignoresSafeArea()
-//
-//            HStack(spacing: 16) {
-//                ScoreTeamCard(side: sides[0], teamColor: .blue)
-//                ScoreTeamCard(side: sides[1], teamColor: .red)
-//            }
-//        }
-//    } else {
-//        Text("Error")
-//    }
-//}

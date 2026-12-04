@@ -62,21 +62,3 @@ struct WinnerCardView: View {
         .frame(height: 200)
     }
 }
-
-
-//#Preview {
-//    if let match = try? Match(
-//        players: [Player(name: "Player 1"), Player(name: "Player 2")],
-//        playerQuantity: .singles,
-//        setQuantity: .three,
-//        randomizePlayers: false
-//    ) {
-//        ZStack {
-//            AppBackgroundImg(Image("AppBackgroundImg"))
-//            WinnerCardView(
-//                match: match,
-//                result: .game(winnerName: match.teamA.name, gameNumber: 1)
-//            )
-//        }
-//    }
-//}

@@ -94,19 +94,3 @@ struct ScoreView: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 26.0))
     }
 }
-
-//#Preview {
-//    if let match = try? Match(
-//        players: [
-//            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-//            Player(name: "Igor"),
-//        ],
-//        playerQuantity: .pairs,
-//        setQuantity: .three
-//    ) {
-//        ScoreView(match: match)
-//            .padding()
-//    } else {
-//        Text("Unable to create the preview match.")
-//    }
-//}
