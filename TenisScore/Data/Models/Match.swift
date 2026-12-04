@@ -8,6 +8,14 @@
 import Foundation
 import SwiftData
 
+nonisolated enum MatchFormat: Int, CaseIterable {
+    case singles = 1
+    case pairs = 2
+
+    var playersPerTeam: Int { rawValue }
+    var name: String { self == .singles ? "Simples" : "Duplas" }
+}
+
 /// Class do jogo em si.
 ///
 /// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
@@ -16,6 +24,8 @@ class Match {
     var id: UUID
     var teamA: [String]
     var teamB: [String]
+    var teamAName: String = "Time A"
+    var teamBName: String = "Time B"
     var rules: MatchRules
     
     /// The record of who won each point.
@@ -52,10 +62,22 @@ class Match {
         return score
     }
     
-    init(teamA: [String], teamB: [String], rules: MatchRules) {
+    var format: MatchFormat? {
+        guard teamA.count == teamB.count else { return nil }
+        return MatchFormat(rawValue: teamA.count)
+    }
+
+    func teamName(for side: Side) -> String {
+        side == .a ? teamAName : teamBName
+    }
+
+    init(teamA: [String], teamB: [String], rules: MatchRules,
+         teamAName: String = "Time A", teamBName: String = "Time B") {
         self.id = UUID()
         self.teamA = teamA
         self.teamB = teamB
+        self.teamAName = teamAName
+        self.teamBName = teamBName
         self.rules = rules
         self.whoServes = rules.firstServer
     }

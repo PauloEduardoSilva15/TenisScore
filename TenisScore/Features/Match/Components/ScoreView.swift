@@ -14,7 +14,7 @@ struct ScoreView: View {
     var body: some View {
         VStack(alignment: .center) {
             Spacer()
-            Text(viewModel.winner.map { "\($0.name) venceu!" } ?? "Placar")
+            Text(viewModel.winner.map { "\(viewModel.match.teamName(for: $0)) venceu!" } ?? "Placar")
                 .font(.title)
                 .bold()
                 .foregroundStyle(
@@ -23,7 +23,7 @@ struct ScoreView: View {
             Spacer()
             HStack(spacing: 16) {
                 VStack {
-                    Text("Time A")
+                    Text(viewModel.match.teamName(for: .a))
                         .foregroundStyle(Color("Team1"))
                         .font(.title2)
                         .bold()
@@ -34,7 +34,7 @@ struct ScoreView: View {
                 .frame(maxWidth: .infinity)
 
                 VStack {
-                    Text("Time B")
+                    Text(viewModel.match.teamName(for: .b))
                         .foregroundStyle(Color("Team2"))
                         .font(.title2)
                         .bold()

@@ -8,19 +8,15 @@
 import SwiftUI
 
 struct ServeTextCapsule: View {
-    let side: Side
-    
-    init(_ side: Side) {
-        self.side = side
-    }
+    let match: Match
     
     var body: some View {
         HStack {
             Circle()
                 .frame(maxWidth: 10)
-                .foregroundStyle(side.color)
+                .foregroundStyle(match.whoServes.color)
                 .padding(.leading)
-            Text("Saque: \(side.name)")
+            Text("Saque: \(match.teamName(for: match.whoServes))")
                 .font(.title3)
                 .foregroundStyle(.textWhiteBg)
             Image(systemName: "figure.tennis")

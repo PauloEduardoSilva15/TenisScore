@@ -22,18 +22,12 @@ struct WinnerCardView: View {
         }
     }
 
-    private var winnerName: String {
-        let players = result.winner == .a ? match.teamA : match.teamB
-        let name = players.filter { !$0.isEmpty }.joined(separator: " · ")
-        return name.isEmpty ? result.winner.name : name
-    }
-
     var body: some View {
         VStack(spacing: 18) {
             Text(typeText)
                 .font(.subheadline)
             HStack {
-                Text("Vitória de \(winnerName)")
+                Text("Vitória de \(match.teamName(for: result.winner))")
                     .bold()
                     .font(.title2)
                 
@@ -46,7 +40,7 @@ struct WinnerCardView: View {
                     .padding(.trailing)
                     .padding(.leading)
                     HStack(spacing: 1) {
-                        Text("Próximo a sacar: \(match.whoServes.name)")
+                        Text("Próximo a sacar: \(match.teamName(for: match.whoServes))")
                             .font(.headline)
                             .bold()
                         Image(systemName: "figure.tennis")

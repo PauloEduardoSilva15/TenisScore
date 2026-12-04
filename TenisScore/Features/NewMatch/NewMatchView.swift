@@ -10,19 +10,8 @@ import SwiftUI
 struct NewMatchView: View {
     @Environment(AppRouter.self) private var router
 
-//    @State private var playerQuantity: MatchPlayerQuantity = .singles
-//    @State private var names = Array(repeating: "", count: 4)
-    @State private var showInvalidInputsAlert = false
-    
-    
-    @State private var teamA: [String] = []
-    @State private var teamB: [String] = []
-    
-    @State private var bestOf: MatchRules.BestOf = .three
-    @State private var playerQuantity: Int = 2
-    @State private var randomTeamPlayers = false
-    @State private var randomServe = false
-    
+    @State private var draft = NewMatchDraft()
+
     private let verticalFieldPadding: CGFloat = 12
     private let horizontalFieldPadding: CGFloat = 15
 
@@ -37,7 +26,7 @@ struct NewMatchView: View {
                             .text
                         )
                     Spacer()
-                    Picker("Sets", selection: $bestOf) {
+                    Picker("Sets", selection: $draft.bestOf) {
                         ForEach(MatchRules.BestOf.allCases) {
                             Text($0.name)
                                 .foregroundStyle(
@@ -52,17 +41,12 @@ struct NewMatchView: View {
                 .padding(.bottom)
 
                 HStack {
-                    Text("Número de jogadores")
-                        .foregroundStyle(
-                            .text
-                        )
+                    Text("Modalidade")
+                        .foregroundStyle(.text)
                     Spacer()
-                    Picker("Sets", selection: $playerQuantity) {
-                        ForEach(["Singles", "Pairs"], id: \.self) {
-                            Text($0)
-                                .foregroundStyle(
-                                    .text
-                                )
+                    Picker("Modalidade", selection: $draft.format) {
+                        ForEach(MatchFormat.allCases, id: \.self) { format in
+                            Text(format.name).tag(format)
                         }
                     }
                 }
@@ -72,21 +56,11 @@ struct NewMatchView: View {
             }
             .padding()
 
-//            VStack(alignment: .leading) {
-//                FormSectionTitle("Jogadores")
-//
-//                VStack {
-//                    PlayersSection(
-//                        playerQuantity: playerQuantity,
-//                        names: $names
-//                    )
-//                }
-//                .glassEffect(.regular, in: .rect(cornerRadius: 30))
-//            }
-//            .padding(.horizontal)
+            teamFields("Time A", name: $draft.teamAName, players: $draft.teamA)
+            teamFields("Time B", name: $draft.teamBName, players: $draft.teamB)
 
             VStack(alignment: .leading) {
-                Toggle(isOn: $randomTeamPlayers) {
+                Toggle(isOn: $draft.randomTeamPlayers) {
                     Text("Sortear membros dos times")
                         .foregroundStyle(
                             .text
@@ -98,7 +72,7 @@ struct NewMatchView: View {
                 .padding(.bottom, 7)
 
                 Text(
-                    "Caso não selecione esse toggle, as equipes serão distribuídas em ordem de inserção"
+                    "Com o sorteio, os jogadores podem mudar de time."
                 )
                 .font(.caption2)
                 .foregroundStyle(.titleBtnText)
@@ -106,7 +80,7 @@ struct NewMatchView: View {
             .padding()
 
             VStack(alignment: .leading) {
-                Toggle(isOn: $randomServe) {
+                Toggle(isOn: $draft.randomServe) {
                     Text("Saque aleatório")
                         .foregroundStyle(
                             .text
@@ -119,9 +93,7 @@ struct NewMatchView: View {
             .padding(.horizontal)
 
             ConfirmButton("Iniciar partida") {
-                let rules: MatchRules = MatchRules(bestOf: bestOf, usesTieBreak: false, firstServer: .a)
-                let match = Match(teamA: teamA, teamB: teamB, rules: rules)
-                router.push(.confirmMatchView(match: match))
+                router.push(.confirmMatchView(match: draft.makeMatch()))
             }
             .padding()
         }
@@ -129,15 +101,27 @@ struct NewMatchView: View {
         .background {
             AppBackgroundImg(Image(.appBackgroundImg))
         }
-        .alert("Entradas inválidas", isPresented: $showInvalidInputsAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(
-                "Preencha o nome de todos os jogadores para iniciar a partida."
-            )
-        }
         .navigationTitle("Nova partida")
         .toolbarTitleDisplayMode(.inlineLarge)
+    }
+
+    private func teamFields(_ title: String, name: Binding<String>, players: Binding<[String]>) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            FormSectionTitle(title)
+            VStack(spacing: 12) {
+                TextField("Nome do time", text: name)
+                    .accessibilityLabel("Nome do time: \(title)")
+                ForEach(0..<draft.format.playersPerTeam, id: \.self) { index in
+                    Divider()
+                    TextField("Jogador \(index + 1) (opcional)", text: players[index])
+                        .accessibilityLabel("\(title), jogador \(index + 1)")
+                }
+            }
+            .textInputAutocapitalization(.words)
+            .padding()
+            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        }
+        .padding(.horizontal)
     }
 }
 

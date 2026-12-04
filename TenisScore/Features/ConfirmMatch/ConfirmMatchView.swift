@@ -18,7 +18,7 @@ struct ConfirmMatchView: View {
     var body: some View {
         VStack {
             VStack {
-                TextCapsule("Partida de Tênis")
+                TextCapsule(match.format?.name ?? "Partida de Tênis")
                     .padding(.top, 24)
 
                 HStack(spacing: 16) {
@@ -38,7 +38,7 @@ struct ConfirmMatchView: View {
 
                 Text("Primeiro Game")
 
-                ServeTextCapsule(match.whoServes)
+                ServeTextCapsule(match: match)
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))

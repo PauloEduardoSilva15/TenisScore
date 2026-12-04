@@ -45,7 +45,7 @@ struct ScoreTeamCard: View {
                     in: .rect(cornerRadius: 30)
                 )
             VStack {
-                Text("\(matchSide)")
+                Text(match.teamName(for: side))
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)

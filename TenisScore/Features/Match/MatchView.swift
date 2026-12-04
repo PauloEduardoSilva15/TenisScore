@@ -44,9 +44,7 @@ struct MatchView: View {
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                ServeTextCapsule(
-                    viewModel.match.whoServes
-                )
+                ServeTextCapsule(match: viewModel.match)
             }
             .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))

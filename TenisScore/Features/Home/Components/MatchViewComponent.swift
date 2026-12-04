@@ -23,7 +23,7 @@ struct MatchViewComponent: View {
                 bodySectionCard(match)
                     .padding()
                 
-                FooterSectionCard(winner: match.winner, viewPadding: paddingDefaultValueForThisView)
+                FooterSectionCard(winnerName: match.winner.map(match.teamName(for:)), viewPadding: paddingDefaultValueForThisView)
             }
         }
     }
@@ -43,7 +43,7 @@ struct headerSectionCard: View {
                 
             }
                         
-            Text("\(match.teamA.count) vs \(match.teamB.count) ∙ \(match.rules.bestOf.name)")
+            Text([match.format?.name, match.rules.bestOf.name].compactMap { $0 }.joined(separator: " ∙ "))
                 .font(.footnote)
                 .foregroundStyle(.text)
         }
@@ -76,16 +76,16 @@ struct bodySectionCard: View {
 struct FooterSectionCard: View {
     private let cardCornerRadius: CGFloat = 28
     
-    let winner: Side?
+    let winnerName: String?
     let viewPadding: CGFloat
 
     var body: some View {
         HStack {
-            Text(winner == nil ? "Em andamento" : "Encerrada")
+            Text(winnerName == nil ? "Em andamento" : "Encerrada")
             Spacer()
-            if let winner {
+            if let winnerName {
                 HStack(spacing: 6) {
-                    Text(winner == .a ? "Time A venceu" : "Time B venceu")
+                    Text("\(winnerName) venceu")
                     Image(systemName: "tennisball.fill")
                 }
             }

@@ -32,10 +32,6 @@ final class MatchViewModel {
     /// Whether the match is over.
     var isFinished: Bool { match.isFinished }
 
-    func getTeam(by side: Side) -> [String] {
-        return side == .a ? match.teamA : match.teamB
-    }
-    
     func points(for side: Side) -> Int {
         return side == .a ? match.score.pointA : match.score.pointB
     }

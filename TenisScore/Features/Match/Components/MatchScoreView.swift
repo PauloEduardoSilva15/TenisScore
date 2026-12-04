@@ -29,7 +29,7 @@ struct MatchScoreView: View {
         VStack {
             VStack {
                 Spacer(minLength: 0)
-                Text(viewModel.getTeam(by: side).joined(separator: " · "))
+                Text(viewModel.match.teamName(for: side))
                     .font(.callout)
                     .fontWeight(.semibold)
                 Text(
