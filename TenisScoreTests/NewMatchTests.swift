@@ -39,4 +39,22 @@ struct NewMatchTests {
         #expect(saved.teamName(for: .b) == "Raios")
         #expect((saved.teamA + saved.teamB).sorted() == ["Jogador 1", "Jogador 2", "Jogador 3", "Jogador 4"])
     }
+
+    @Test("Match format follows the number of players on each team",
+          arguments: [0, 1, 2, 3, 4, 5], [MatchFormat.singles, .pairs])
+    func makeMatchWithProperNumber(howMany: Int, playerQuantity: MatchFormat) {
+        let players = (0..<howMany).map { "Nome \($0)" }
+        let split = howMany / 2
+        let match = Match(teamA: Array(players.prefix(split)), teamB: Array(players.dropFirst(split)),
+                          rules: MatchRules(bestOf: .three, usesTieBreak: true, firstServer: .a))
+
+        if howMany == playerQuantity.playersPerTeam * 2 {
+            #expect(match.format == playerQuantity)
+        } else {
+            #expect(match.format != playerQuantity)
+        }
+        if howMany != 2 && howMany != 4 {
+            #expect(match.format == nil)
+        }
+    }
 }

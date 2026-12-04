@@ -96,37 +96,59 @@ struct GameTests {
         for _ in 1...6 { #expect(viewModel.addPoint(.a) == nil) }
         #expect(viewModel.addPoint(.a) == StageResult(stage: .set(number: 1), winner: .a))
     }
-}
 
-struct SetTests {
-    private func add(_ count: Int, _ side: Side, to score: inout Score) {
-        for _ in 0..<count { score.add(side) }
+    private func reachDeuce(in game: MatchViewModel) {
+        for _ in 0..<4 {
+            game.addPoint(.a)
+            game.addPoint(.b)
+        }
     }
 
-    /// Builds a score at the given games, starting from 5-5.
-    private func sixAll(usesTieBreak: Bool) -> Score {
-        var score = Score(usesTieBreak: usesTieBreak)
-        add(20, .a, to: &score) // 5-0
-        add(20, .b, to: &score) // 5-5
-        add(4, .a, to: &score)  // 6-5
-        add(4, .b, to: &score)  // 6-6
-        return score
+    @Test("Roll over to next game", arguments: [false, true])
+    func rollToNextGame(useTeamB: Bool) {
+        let game = makeMatch()
+        let side: Side = useTeamB ? .b : .a
+        #expect(play(4, for: side, in: game) == StageResult(stage: .game(number: 1), winner: side))
+        #expect(game.match.curGameNum == 2)
+        #expect(game.games(for: side) == 1)
+        #expect(game.games(for: side.opponent) == 0)
+        #expect(game.points(for: .a) == 0)
+        #expect(game.points(for: .b) == 0)
+        #expect(game.sets(for: side) == 0)
     }
 
-    @Test func tieBreakNeedsSevenPoints() {
-        var score = sixAll(usesTieBreak: true)
-        add(6, .a, to: &score)
-        #expect(score.setA == 0)
-        add(1, .a, to: &score)
-        #expect(score.setA == 1)
+    @Test("Don't roll over to next game on tie", arguments: [false, true])
+    func dontRollToNextGameOnTie(useTeamB: Bool) {
+        let game = makeMatch()
+        let side: Side = useTeamB ? .b : .a
+        reachDeuce(in: game)
+        #expect(game.addPoint(side) == nil)
+        #expect(game.points(for: side) == 5)
+        #expect(game.points(for: side.opponent) == 4)
+        #expect(game.match.curGameNum == 1)
     }
 
-    @Test func withoutTieBreakSetNeedsTwoGameLead() {
-        var score = sixAll(usesTieBreak: false)
-        add(4, .a, to: &score) // 7-6
-        #expect(score.setA == 0)
-        add(4, .a, to: &score) // 8-6
-        #expect(score.setA == 1)
+    @Test("Roll over when scoring on advantage", arguments: [false, true])
+    func rollWhenScoringOnAdvantage(useTeamB: Bool) {
+        let game = makeMatch()
+        let side: Side = useTeamB ? .b : .a
+        reachDeuce(in: game)
+        #expect(game.addPoint(side) == nil)
+        #expect(game.addPoint(side) == StageResult(stage: .game(number: 1), winner: side))
+        #expect(game.games(for: side) == 1)
+        #expect(game.match.curGameNum == 2)
+    }
+
+    @Test("Don't roll over when scoring against advantage", arguments: [false, true])
+    func DontRollWhenScoringAgainstAdvantage(useTeamB: Bool) {
+        let game = makeMatch()
+        let side: Side = useTeamB ? .b : .a
+        reachDeuce(in: game)
+        #expect(game.addPoint(side) == nil)
+        #expect(game.addPoint(side.opponent) == nil)
+        #expect(game.points(for: .a) == 5)
+        #expect(game.points(for: .b) == 5)
+        #expect(game.match.curGameNum == 1)
     }
 }
 
