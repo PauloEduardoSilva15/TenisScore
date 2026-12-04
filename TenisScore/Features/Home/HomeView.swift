@@ -11,6 +11,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     @State private var viewModel = HomeViewModel()
     @State private var showDeleteError = false
     
@@ -46,7 +48,9 @@ struct HomeView: View {
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
                                 do {
-                                    try viewModel.delete(match: match, from: repository)
+                                    try withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                        try viewModel.delete(match: match, from: repository)
+                                    }
                                 } catch {
                                     showDeleteError = true
                                 }
