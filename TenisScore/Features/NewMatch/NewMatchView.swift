@@ -1,0 +1,134 @@
+//
+//  NewMatchView.swift
+//  TenisScore
+//
+//  Created by Igor Carrasco on 26/11/26.
+//
+
+import SwiftUI
+
+struct NewMatchView: View {
+    @Environment(AppRouter.self) private var router
+
+    @State private var draft = NewMatchDraft()
+
+    private let verticalFieldPadding: CGFloat = 12
+    private let horizontalFieldPadding: CGFloat = 15
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading) {
+                FormSectionTitle("Defina a quantidade de Sets e Jogadores")
+
+                HStack {
+                    Text("Número de sets")
+                        .foregroundStyle(
+                            .text
+                        )
+                    Spacer()
+                    Picker("Sets", selection: $draft.bestOf) {
+                        ForEach(MatchRules.BestOf.allCases) {
+                            Text($0.name)
+                                .foregroundStyle(
+                                    .text
+                                )
+                        }
+                    }
+                }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular.interactive(false), in: .rect(cornerRadius: 30))
+                .padding(.bottom)
+
+                HStack {
+                    Text("Modalidade")
+                        .foregroundStyle(.text)
+                    Spacer()
+                    Picker("Modalidade", selection: $draft.format) {
+                        ForEach(MatchFormat.allCases, id: \.self) { format in
+                            Text(format.name).tag(format)
+                        }
+                    }
+                }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
+            }
+            .padding()
+
+            TeamFields(draft: $draft)
+                .padding()
+
+
+            if draft.format.playersPerTeam > 1 {
+                VStack(alignment: .leading) {
+                    Toggle(isOn: $draft.randomTeamPlayers) {
+                        Text("Sortear membros dos times")
+                            .foregroundStyle(
+                                .text
+                            )
+                    }
+                    .padding(.vertical, verticalFieldPadding)
+                    .padding(.horizontal, horizontalFieldPadding)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 30))
+                    .padding(.bottom, 7)
+
+                    Text(
+                        "Com o sorteio, os jogadores podem mudar de time."
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.titleBtnText)
+                }
+                .padding()
+                .transition(.opacity)
+            }
+
+            VStack(alignment: .leading) {
+                Toggle(isOn: $draft.randomServe) {
+                    Text("Saque aleatório")
+                        .foregroundStyle(
+                            .text
+                        )
+                }
+                .padding(.vertical, verticalFieldPadding)
+                .padding(.horizontal, horizontalFieldPadding)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30))
+            }
+            .padding(.horizontal)
+
+            ConfirmButton("Iniciar partida") {
+                router.push(.confirmMatchView(match: draft.makeMatch()))
+            }
+            .padding()
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .background {
+            AppBackgroundImg(Image(.appBackgroundImg))
+        }
+        .animation(.default, value: draft.format)
+        .navigationTitle("Nova partida de Tênis")
+        .toolbarTitleDisplayMode(.inlineLarge)
+    }
+}
+
+struct FormSectionTitle: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .fontWeight(.semibold)
+            .foregroundStyle(.white)
+    }
+}
+
+#Preview {
+    NavigationView {
+        NewMatchView()
+    }
+    .environment(AppRouter())
+}

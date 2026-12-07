@@ -1,0 +1,92 @@
+//
+//  MatchViewModel.swift
+//  TenisScore
+//
+//  Created by Igor Carrasco on 03/12/26.
+//
+
+import Foundation
+import Observation
+
+struct StageResult: Hashable {
+    enum Stage: Hashable {
+        case game(number: Int), set(number: Int), match
+    }
+
+    let stage: Stage
+    let winner: Side
+}
+
+@MainActor
+@Observable
+final class MatchViewModel {
+    let match: Match
+    
+    init(match: Match) {
+        self.match = match
+    }
+    
+    /// The side that won the match, if any.
+    var winner: Side? { match.winner }
+
+    /// Whether the match is over.
+    var isFinished: Bool { match.isFinished }
+
+    func points(for side: Side) -> Int {
+        return side == .a ? match.score.pointA : match.score.pointB
+    }
+    
+    func games(for side: Side) -> Int {
+        return side == .a ? match.score.gameA : match.score.gameB
+    }
+    
+    func sets(for side: Side) -> Int {
+        return side == .a ? match.score.setA : match.score.setB
+    }
+    
+    /// Records a point, unless the match is already over.
+    ///
+    /// - Parameter side: The side that won the point.
+    @discardableResult
+    func addPoint(_ side: Side) -> StageResult? {
+        guard !isFinished else { return nil }
+        match.history.record(side)
+        return result(afterPointWonBy: side)
+    }
+
+    func cancel(using repository: MatchRepository) throws {
+        guard !isFinished else { return }
+        match.isCancelled = true
+        do {
+            try repository.save(match)
+        } catch {
+            match.isCancelled = false
+            throw error
+        }
+    }
+
+    func undo() {
+        guard !match.isCancelled else { return }
+        match.history.undo()
+    }
+    @discardableResult
+    func redo() -> StageResult? {
+        guard !match.isCancelled, let side = match.history.redo() else { return nil }
+        return result(afterPointWonBy: side)
+    }
+
+    private func result(afterPointWonBy side: Side) -> StageResult? {
+        let score = match.score
+        // A game-winning point resets both point counters, including in a tie-break.
+        guard score.pointA == 0 && score.pointB == 0 else { return nil }
+
+        let games = score.gameA + score.gameB
+        if games > 0 {
+            return StageResult(stage: .game(number: games), winner: side)
+        }
+        if max(score.setA, score.setB) == match.rules.bestOf.setsToWin {
+            return StageResult(stage: .match, winner: side)
+        }
+        return StageResult(stage: .set(number: score.setA + score.setB), winner: side)
+    }
+}
