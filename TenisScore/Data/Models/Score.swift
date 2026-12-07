@@ -19,6 +19,9 @@ nonisolated class Score {
 
     /// Whether the current game is a tie-break.
     var isTieBreak: Bool { usesTieBreak && gameA == 6 && gameB == 6 }
+    
+    /// Total of games finished in the whole match, across all sets.
+    private(set) var gamesPlayed = 0
 
     init(usesTieBreak: Bool = true) {
         self.usesTieBreak = usesTieBreak
@@ -44,6 +47,7 @@ nonisolated class Score {
         let minimum = wasTieBreak ? 7 : 4
         guard max(pointA, pointB) >= minimum, abs(pointA - pointB) >= 2 else { return }
         if pointA > pointB { gameA += 1 } else { gameB += 1 }
+        gamesPlayed += 1
         pointA = 0
         pointB = 0
         setWon(byTieBreak: wasTieBreak)
