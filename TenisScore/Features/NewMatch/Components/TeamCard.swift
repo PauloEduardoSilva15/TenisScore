@@ -137,9 +137,9 @@ struct PlayerRow: View {
             .padding(.vertical, 4)
             .background(.white.opacity(0.7), in: .capsule)
             Image(systemName: "line.3.horizontal")
-                .draggable(name)
-                .disabled(name.isEmpty)
+                
         }
+        .draggable(name)
         .padding(.vertical, 14)
     }
 
