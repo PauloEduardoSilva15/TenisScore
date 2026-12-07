@@ -33,8 +33,7 @@ struct MatchScoreView: View {
                     .font(.callout)
                     .fontWeight(.semibold)
                 Text(
-                    viewModel.points(for: side),
-                    format: .number
+                    viewModel.formattedPoints(for: side)
                 )
                 .contentTransition(.numericText())
                 .font(

@@ -61,6 +61,19 @@ final class MatchViewModel {
         return side == .a ? match.score.pointA : match.score.pointB
     }
     
+    func formattedPoints(for side: Side) -> String {
+        let score = match.score
+        let points = side == .a ? score.pointA : score.pointB
+        let opponent = side == .a ? score.pointB : score.pointA
+
+        switch points {
+        case 0: return "0"
+        case 1: return "15"
+        case 2: return "30"
+        default: return points >= 4 && points == opponent + 1 ? "AD" : "40"
+        }
+    }
+    
     func games(for side: Side) -> Int {
         return side == .a ? match.score.gameA : match.score.gameB
     }
