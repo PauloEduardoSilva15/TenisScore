@@ -19,8 +19,8 @@ nonisolated struct MatchRules: Codable, Equatable, Hashable {
         
         var name: String {
             switch self {
-            case .three: "Melhor de três"
-            case .five: "Melhor de cinco"
+            case .three: "3 Sets"
+            case .five: "5 Sets"
             }
         }
     }
