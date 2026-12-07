@@ -10,8 +10,8 @@ import Foundation
 struct NewMatchDraft {
     var format: MatchFormat = .singles
     var bestOf: MatchRules.BestOf = .three
-    var teamAName = "Time A"
-    var teamBName = "Time B"
+    var teamAName = ""
+    var teamBName = ""
     var teamA = ["", ""]
     var teamB = ["", ""]
     var randomTeamPlayers = false
@@ -23,7 +23,8 @@ struct NewMatchDraft {
         var players = enteredPlayers.enumerated().map { index, player in
             resolvedName(player, fallback: "Jogador \(index + 1)")
         }
-        if randomTeamPlayers { players.shuffle() }
+        let shouldRandomize = randomTeamPlayers && count > 1
+        if shouldRandomize { players.shuffle() }
 
         let firstServer: Side = randomServe && Bool.random() ? .b : .a
         let rules = MatchRules(bestOf: bestOf, usesTieBreak: false, firstServer: firstServer)
