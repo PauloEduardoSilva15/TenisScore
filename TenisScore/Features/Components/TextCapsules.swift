@@ -8,43 +8,53 @@
 import SwiftUI
 
 struct ServeTextCapsule: View {
+    private let cardCornerRadius: CGFloat = 28.0
+
     let match: Match
-    
+    let viewPadding: CGFloat = 16.0
+
     var body: some View {
         HStack {
-            Circle()
-                .frame(maxWidth: 10)
-                .foregroundStyle(match.whoServes.color)
-                .padding(.leading)
-            Text("Saque: \(match.teamName(for: match.whoServes))")
-                .font(.title3)
-                .foregroundStyle(.textWhiteBg)
+            Text("Saque do Game:")
+            Spacer()
+
+            Text(
+                "\(match.teamName(for: match.whoServes)) - \(match.whoServes == .a ? match.teamA.randomElement()! : match.teamB.randomElement()!)"
+            )
             Image(systemName: "figure.tennis")
-                .padding(.trailing)
-                .foregroundStyle(.textWhiteBg)
         }
-        .frame(minWidth: 205, minHeight: 39)
-        .background{
-            Capsule()
-                .foregroundStyle(.white)
-        }
-        .padding()
+        .font(.subheadline)
+        .fontWeight(.semibold)
+        .foregroundStyle(.textColorCard)
+        .padding(.horizontal, viewPadding)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background(.white)
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: 0,
+                bottomLeadingRadius: cardCornerRadius,
+                bottomTrailingRadius: cardCornerRadius,
+                topTrailingRadius: 0,
+                style: .continuous
+            )
+        )
     }
 }
 
 struct TextCapsule: View {
     let text: String
-    
+
     init(_ text: String) {
         self.text = text
     }
-    
+
     var body: some View {
         Text(text)
             .font(.title3)
             .foregroundStyle(.textWhiteBg)
             .frame(minWidth: 205, minHeight: 39)
-            .background{
+            .background {
                 Capsule()
                     .foregroundStyle(.white)
             }

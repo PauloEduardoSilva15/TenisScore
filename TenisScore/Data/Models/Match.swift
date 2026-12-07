@@ -31,6 +31,9 @@ class Match {
     
     var createdAt = Date.now
     
+    /// Accumulated time spent on the active match screen, in seconds.
+    var activeDuration: TimeInterval = 0
+    
     /// The record of who won each point.
     ///
     /// - Important: Read freely, but change it only through ``MatchViewModel``,

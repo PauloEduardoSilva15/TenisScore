@@ -17,31 +17,7 @@ struct ConfirmMatchView: View {
 
     var body: some View {
         VStack {
-            VStack {
-                TextCapsule(match.format?.name ?? "Partida de Tênis")
-                    .padding(.top, 24)
-
-                HStack(spacing: 16) {
-                    ScoreTeamCard(match: match, side: .a, teamColor: .blue)
-                        .aspectRatio(1, contentMode: .fit)
-                        .padding()
-
-                    ScoreTeamCard(match: match, side: .b, teamColor: .red)
-                        .aspectRatio(1, contentMode: .fit)
-                        .padding()
-                }
-
-                TextCapsule(String(match.rules.bestOf.rawValue))
-
-                Divider()
-                    .padding(.vertical, 10)
-
-                Text("Primeiro Game")
-
-                ServeTextCapsule(match: match)
-            }
-            .padding()
-            .glassEffect(.regular, in: .rect(cornerRadius: 30))
+           ConfirmMatchViewComponent(match: match)
 
             Spacer()
 
@@ -63,9 +39,97 @@ struct ConfirmMatchView: View {
             AppBackgroundImg(Image(.appBackgroundImg))
         }
         .navigationTitle("Informações da partida")
-        .alert("Não foi possível salvar a partida", isPresented: $showSaveError) {
+        .alert("Não foi possível salvar a partida", isPresented: $showSaveError)
+        {
             Button("OK", role: .cancel) {}
         }
         .toolbarTitleDisplayMode(.inlineLarge)
+    }
+}
+
+#Preview {
+    NavigationStack {
+        ConfirmMatchView(
+            match: Match(
+                teamA: ["Duque"],
+                teamB: ["Igor"],
+                rules: MatchRules(
+                    bestOf: .three,
+                    usesTieBreak: false,
+                    firstServer: .a
+                )
+            )
+        )
+        .environment(AppRouter())
+    }
+}
+
+struct ConfirmMatchViewComponent: View {
+    let match: Match
+    private let paddingDefaultValueForThisView: CGFloat = 18
+
+    var body: some View {
+        LiquidGlassCard {
+            VStack {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Partida de Tênis")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Text(
+                        [match.format?.name, match.rules.bestOf.name].compactMap
+                        { $0 }.joined(separator: " ∙ ")
+                    )
+                    .font(.footnote)
+                }
+                .foregroundStyle(.text)
+                .padding(.horizontal, paddingDefaultValueForThisView)
+                .padding(.top, paddingDefaultValueForThisView)
+
+                CustomDivider(viewPadding: paddingDefaultValueForThisView)
+                    .padding(.top, 8)
+
+                VStack(alignment: .leading) {
+                    Text("Primeiro Game")
+                        .font(.callout)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.text)
+                        .padding(.vertical, 8)
+
+                    HStack(spacing: 16) {
+                        ScoreTeamCard(match: match, side: .a, teamColor: .blue)
+                            .aspectRatio(1, contentMode: .fit)
+//                            .padding()
+
+                        ScoreTeamCard(match: match, side: .b, teamColor: .red)
+                            .aspectRatio(1, contentMode: .fit)
+//                            .padding()
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom)
+
+                ServeTextCapsule(match: match)
+            }
+        }
+    }
+
+    private func formattedDate(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let now = Date()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "pt_BR")
+
+        if calendar.isDate(date, equalTo: now, toGranularity: .month) {
+            formatter.dateFormat = "dd/MM HH:mm"  // 24/11 14:30
+        } else if calendar.isDate(date, equalTo: now, toGranularity: .year) {
+            formatter.dateFormat = "dd/MMM"  // 24/nov
+        } else {
+            formatter.dateFormat = "dd/MM/yyyy"  // 24/11/2026
+        }
+
+        return formatter.string(from: date)
+            .replacingOccurrences(of: ".", with: "")
     }
 }

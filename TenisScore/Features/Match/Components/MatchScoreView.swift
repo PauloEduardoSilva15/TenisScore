@@ -55,6 +55,7 @@ struct MatchScoreView: View {
                     .glassEffect(.regular.tint(side.color).interactive(), in: .rect(cornerRadius: 30))
             }
         }
+        .foregroundStyle(.white)
         .alert(
             "Não foi possível atualizar o placar",
             isPresented: $showScoringError

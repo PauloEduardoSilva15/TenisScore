@@ -21,6 +21,7 @@ struct StageResult: Hashable {
 @Observable
 final class MatchViewModel {
     let match: Match
+    private var timerStartedAt: Date?
     
     init(match: Match) {
         self.match = match
@@ -31,6 +32,30 @@ final class MatchViewModel {
 
     /// Whether the match is over.
     var isFinished: Bool { match.isFinished }
+    
+    func startTimer(at date: Date = .now) {
+        guard timerStartedAt == nil, !isFinished else { return }
+        timerStartedAt = date
+    }
+
+    func pauseTimer(at date: Date = .now) {
+        guard let startedAt = timerStartedAt else { return }
+        match.activeDuration += max(0, date.timeIntervalSince(startedAt))
+        timerStartedAt = nil
+    }
+
+    func formattedElapsedTime(at date: Date) -> String {
+        let runningDuration = timerStartedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0
+        let interval = match.activeDuration + runningDuration
+        
+        let seconds = max(0, Int(interval))
+        return String(
+            format: "%02d:%02d:%02d",
+            seconds / 3600,
+            (seconds % 3600) / 60,
+            seconds % 60
+        )
+    }
 
     func points(for side: Side) -> Int {
         return side == .a ? match.score.pointA : match.score.pointB

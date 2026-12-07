@@ -44,7 +44,7 @@ struct ScoreTeamCard: View {
                     .regular.tint(teamColor.backgroundColor),
                     in: .rect(cornerRadius: 30)
                 )
-            VStack {
+            VStack(spacing: 12) {
                 Text(match.teamName(for: side))
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
