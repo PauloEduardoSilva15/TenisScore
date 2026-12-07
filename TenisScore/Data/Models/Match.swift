@@ -37,7 +37,13 @@ class Match {
     ///   which is responsible for enforcing the match rules.
     var history = PointHistory()
     
-    var whoServes: Side
+    /// The side serving the current game.
+    ///
+    /// The first server comes from ``MatchRules/firstServer``, chosen once when the match is created.
+    /// After that, it alternates every finished game.
+    var whoServes: Side {
+        score.gamesPlayed.isMultiple(of: 2) ? rules.firstServer : rules.firstServer.opponent
+    }
     
     /// The side that won the match, or `nil` while it is still being played.
     ///
@@ -83,7 +89,7 @@ class Match {
         self.teamAName = teamAName
         self.teamBName = teamBName
         self.rules = rules
-        self.whoServes = rules.firstServer
+        //self.whoServes = rules.firstServer
     }
     
 //    func getTeam(by side: Side) -> [String] {
