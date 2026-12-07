@@ -1,20 +1,25 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 @main struct MyApp: App {
     /// Stores the application's navigation router.
     ///
     /// The router is declared as `@State` so SwiftUI can react to
     /// whenever the navigation state changes.
-    @State private var router = AppRouter()
-    
+        @State private var router = AppRouter()
+
     /// This `init()` is to set the largeTitleText and titleTextAttributes to color white
     init() {
-        let white: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor.white]
+        let white: [NSAttributedString.Key: Any] = [
+            .foregroundColor: UIColor.white
+        ]
         UINavigationBar.appearance().largeTitleTextAttributes = white
         UINavigationBar.appearance().titleTextAttributes = white
     }
     
+    static let rulesMockUp: MatchRules = MatchRules(bestOf: .three, usesTieBreak: false, firstServer: .a)
+    let matchMockUp: Match = Match(teamA: ["player 1"], teamB: ["player 2"], rules: rulesMockUp)
+
     var body: some Scene {
         WindowGroup {
             /// Root navigation container for the application.
@@ -29,10 +34,7 @@ import SwiftData
                 }
             }
             .environment(router)
-            .modelContainer(for: [
-                Match.self, MatchSet.self, Game.self,
-                GameSidePoints.self, MatchSide.self, Player.self
-            ])
+            .modelContainer(Persistence.container)
         }
     }
 }

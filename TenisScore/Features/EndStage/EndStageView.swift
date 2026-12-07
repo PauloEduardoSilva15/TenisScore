@@ -12,7 +12,7 @@ struct EndStageView: View {
     @Environment(AppRouter.self) private var router
 
     let match: Match
-    let result: ScoringResult
+    let result: StageResult
 
     @State private var trigger: Int = 40
 
@@ -22,8 +22,8 @@ struct EndStageView: View {
 
             VStack(spacing: 250) {
                 WinnerCardView(match: match, result: result)
-                ConfirmButton(result.isMatch ? "Voltar para o começo" : "Continuar partida") {
-                    if result.isMatch {
+                ConfirmButton(result.stage == .match ? "Voltar para o começo" : "Continuar partida") {
+                    if result.stage == .match {
                         router.popAll()
                     } else {
                         router.pop()
@@ -41,17 +41,3 @@ struct EndStageView: View {
     }
 }
 
-#Preview {
-    if let match = try? Match(
-        players: [Player(name: "Player 1"), Player(name: "Player 2")],
-        playerQuantity: .singles,
-        setQuantity: .three,
-        randomizePlayers: false
-    ) {
-        EndStageView(
-            match: match,
-            result: .set(winnerName: match.teamA.name, setNumber: 1)
-        )
-        .environment(AppRouter())
-    }
-}

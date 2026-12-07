@@ -14,7 +14,7 @@ struct MatchViewComponent: View {
     var body: some View {
         LiquidGlassCard {
             VStack {
-                headerSectionCard()
+                headerSectionCard(match: match)
                     .padding(.horizontal, paddingDefaultValueForThisView)
                     .padding(.top, paddingDefaultValueForThisView)
                 
@@ -23,13 +23,15 @@ struct MatchViewComponent: View {
                 bodySectionCard(match)
                     .padding()
                 
-                FooterSectionCard(viewPadding: paddingDefaultValueForThisView)
+                FooterSectionCard(match: match, viewPadding: paddingDefaultValueForThisView)
             }
         }
     }
 }
 
 struct headerSectionCard: View {
+    let match: Match
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack{
@@ -39,12 +41,9 @@ struct headerSectionCard: View {
                     .foregroundStyle(.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 
-                Text("24/Nov")
-                    .font(.subheadline)
-                    .foregroundStyle(.text)
             }
                         
-            Text("2 vs 2 ∙ 5 Sets")
+            Text([match.format?.name, match.rules.bestOf.name].compactMap { $0 }.joined(separator: " ∙ "))
                 .font(.footnote)
                 .foregroundStyle(.text)
         }
@@ -67,8 +66,8 @@ struct bodySectionCard: View {
             
             HStack(spacing: 12) {
                 #warning("Fazer um init diferente para cada estilo de botao de times que tem (3 no total)")
-                ScoreTeamCard(side: match.teamA, teamColor: .blue)
-                ScoreTeamCard(side: match.teamB, teamColor: .red)
+                ScoreTeamCard(match: match, side: .a, teamColor: .red)
+                ScoreTeamCard(match: match, side: .b, teamColor: .blue)
             }
         }
     }
@@ -77,15 +76,22 @@ struct bodySectionCard: View {
 struct FooterSectionCard: View {
     private let cardCornerRadius: CGFloat = 28
     
+    let match: Match
     let viewPadding: CGFloat
 
     var body: some View {
         HStack {
-            Text("Encerrada")
-            Spacer()
-            HStack(spacing: 6){
-                Text("Time 1 venceu")
+            if match.isCancelled {
+                Text("Cancelada")
+                Spacer()
+            } else if let winner = match.winner {
+                Text("Encerrada")
+                Spacer()
+                Text("\(match.teamName(for: winner)) venceu")
                 Image(systemName: "tennisball.fill")
+            } else {
+                Text("Em andamento")
+                Spacer()
             }
         }
         .font(.subheadline)

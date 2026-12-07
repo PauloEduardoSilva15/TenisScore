@@ -33,13 +33,18 @@ struct RouterManager: View {
             
         case .newMatchView:
             NewMatchView()
-            
+
+        case .matchView(let match) where match.isCancelled,
+             .endStageView(let match, _) where match.isCancelled,
+             .confirmMatchView(let match) where match.isCancelled:
+            ContentUnavailableView("Partida cancelada", systemImage: "nosign")
+
         case .matchView(let match):
             MatchView(match: match)
             
         case .endStageView(let match, let result):
             EndStageView(match: match, result: result)
-            
+
         case .confirmMatchView(let match):
             ConfirmMatchView(match: match)
         }

@@ -1,0 +1,111 @@
+//
+//  OnMatchView.swift
+//  TenisScore
+//
+//  Created by Igor Carrasco on 23/11/26.
+//
+
+import SwiftUI
+import SwiftData
+
+struct MatchView: View {
+    @Environment(AppRouter.self) private var router
+    @Environment(\.modelContext) private var modelContext
+
+    private var viewModel: MatchViewModel
+
+    @State private var showEndAlert = false
+    @State private var showCancelError = false
+
+    init(match: Match) {
+        self.viewModel = MatchViewModel(match: match)
+    }
+
+    var body: some View {
+        VStack {
+            ScoreView(viewModel: viewModel)
+
+            Spacer()
+
+            VStack {
+                Text("Pontuação")
+                    .font(.title)
+                    .fontWeight(.semibold)
+
+                HStack(spacing: 16) {
+                    Button {
+                        presentResult(viewModel.addPoint(.a))
+                    } label: {
+                        MatchScoreView(viewModel: viewModel, side: .a)
+                    }
+
+                    Button {
+                        presentResult(viewModel.addPoint(.b))
+                    } label: {
+                        MatchScoreView(viewModel: viewModel, side: .b)
+                    }
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                ServeTextCapsule(match: viewModel.match)
+            }
+            .padding()
+            .glassEffect(.regular, in: .rect(cornerRadius: 30))
+
+            Button(role: .destructive) {
+                showEndAlert = true
+            } label: {
+                Text("Encerrar partida")
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+            }
+            .frame(maxWidth: .infinity)
+            .disabled(viewModel.isFinished)
+        }
+        .padding()
+        .background {
+            AppBackgroundImg(Image("AppBackgroundImg"))
+        }
+        .navigationTitle("Partida em Andamento")
+        .toolbarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    viewModel.undo()
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    presentResult(viewModel.redo())
+                } label: {
+                    Image(systemName: "arrow.uturn.forward")
+                }
+            }
+        }
+        .alert("Encerrar partida?", isPresented: $showEndAlert) {
+            Button("Continuar jogando", role: .cancel) {}
+            Button("Encerrar", role: .destructive) {
+                do {
+                    try viewModel.cancel(using: MatchRepository(context: modelContext))
+                    router.popAll()
+                } catch {
+                    showCancelError = true
+                }
+            }
+        } message: {
+            Text("A partida ficará marcada como cancelada no histórico e não poderá ser retomada.")
+        }
+        .alert("Não foi possível encerrar a partida", isPresented: $showCancelError) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private func presentResult(_ result: StageResult?) {
+        guard let result else { return }
+        router.push(.endStageView(match: viewModel.match, result: result))
+    }
+}

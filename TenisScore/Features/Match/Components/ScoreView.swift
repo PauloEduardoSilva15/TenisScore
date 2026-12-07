@@ -9,12 +9,12 @@ import SwiftUI
 
 struct ScoreView: View {
 
-    @State var match: Match
+    let viewModel: MatchViewModel
 
     var body: some View {
         VStack(alignment: .center) {
             Spacer()
-            Text("Placar")
+            Text(viewModel.winner.map { "\(viewModel.match.teamName(for: $0)) venceu!" } ?? "Placar")
                 .font(.title)
                 .bold()
                 .foregroundStyle(
@@ -23,31 +23,23 @@ struct ScoreView: View {
             Spacer()
             HStack(spacing: 16) {
                 VStack {
-                    Text(match.teamA.name)
+                    Text(viewModel.match.teamName(for: .a))
                         .foregroundStyle(Color("Team1"))
                         .font(.title2)
                         .bold()
 
-                    Text(
-                        match.teamA.players.map(\.name).joined(
-                            separator: " · "
-                        )
-                    )
+                    Text(viewModel.match.teamA.joined(separator: " • "))
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
 
                 VStack {
-                    Text(match.teamB.name)
+                    Text(viewModel.match.teamName(for: .b))
                         .foregroundStyle(Color("Team2"))
                         .font(.title2)
                         .bold()
 
-                    Text(
-                        match.teamB.players.map(\.name).joined(
-                            separator: " · "
-                        )
-                    )
+                    Text(viewModel.match.teamB.joined(separator: " • "))
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -56,13 +48,13 @@ struct ScoreView: View {
             Divider()
             Spacer()
             HStack(spacing: 16) {
-                Text(match.setsWon(by: match.teamA), format: .number)
+                Text("\(viewModel.match.score.setA)")
                     .foregroundStyle(Color("Team1"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .padding(.vertical, 20)
-                Text(match.setsWon(by: match.teamB), format: .number)
+                Text("\(viewModel.match.score.setB)")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
@@ -78,13 +70,13 @@ struct ScoreView: View {
             Divider()
             Spacer()
             HStack(spacing: 16) {
-                Text(match.activeSet?.teamAGamesWon ?? 0, format: .number)
+                Text("\(viewModel.match.score.gameA)")
                     .foregroundStyle(Color("Team1"))
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
-                Text(match.activeSet?.teamBGamesWon ?? 0, format: .number)
+                Text("\(viewModel.match.score.gameB)")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)
                     .font(.largeTitle)
@@ -100,21 +92,5 @@ struct ScoreView: View {
         }
         .padding()
         .glassEffect(.regular, in: .rect(cornerRadius: 26.0))
-    }
-}
-
-#Preview {
-    if let match = try? Match(
-        players: [
-            Player(name: "Paulo"), Player(name: "João"), Player(name: "Vini"),
-            Player(name: "Igor"),
-        ],
-        playerQuantity: .pairs,
-        setQuantity: .three
-    ) {
-        ScoreView(match: match)
-            .padding()
-    } else {
-        Text("Unable to create the preview match.")
     }
 }

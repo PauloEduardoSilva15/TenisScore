@@ -21,12 +21,18 @@ struct ScoreTeamCard: View {
         }
     }
 
-    private let side: MatchSide
+    private let side: Side
+    private let match: Match
     private let teamColor: TeamColor
 
-    init(side: MatchSide, teamColor: TeamColor) {
+    init(match: Match, side: Side, teamColor: TeamColor) {
+        self.match = match
         self.side = side
         self.teamColor = teamColor
+    }
+    
+    var matchSide: [String] {
+        side == .a ? match.teamA : match.teamB
     }
 
     var body: some View {
@@ -39,41 +45,18 @@ struct ScoreTeamCard: View {
                     in: .rect(cornerRadius: 30)
                 )
             VStack {
-                Text(side.name)
+                Text(match.teamName(for: side))
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 //                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Text(side.players.map(\.name).joined(separator: " · "))
+                Text(matchSide.joined(separator: " · "))
                     .foregroundStyle(.white)
                 //                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding()
         }
-    }
-}
-
-#Preview {
-
-    if let sides = try? MatchSide.makeSides(
-        teamNames: ["Team 1", "Team 2"],
-        players: ["Teste1", "Teste2"].map { Player(name: $0) },
-        playerQuantity: .singles,
-        randomizePlayers: true
-    ) {
-
-        ZStack {
-            Color(white: 0.1)
-                .ignoresSafeArea()
-
-            HStack(spacing: 16) {
-                ScoreTeamCard(side: sides[0], teamColor: .blue)
-                ScoreTeamCard(side: sides[1], teamColor: .red)
-            }
-        }
-    } else {
-        Text("Error")
     }
 }
