@@ -1,3 +1,42 @@
+//
+//  TeamCard.swift
+//  TenisScore
+//
+//  Created by Igor Carrasco on 07/12/26.
+//
+
+import SwiftUI
+
+/// A view with all the team form components
+struct TeamFields: View {
+    @Binding var draft: NewMatchDraft
+        
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text("Jogadores")
+                Spacer()
+                Text("Times")
+                Image(systemName: "line.3.horizontal.decrease")
+            }
+            .foregroundStyle(.titleBtnText)
+            
+            TeamCard(title: "Time A", color: .team1, icon: "tennisball.fill", players: $draft.teamA, count: draft.format.playersPerTeam)
+            
+            Image(systemName: "xmark")
+                .foregroundStyle(.white.opacity(0.7))
+            
+            TeamCard(title: "Time B", color: .team2, icon: "tennisball.fill", players: $draft.teamB, count: draft.format.playersPerTeam)
+        }
+        .padding()
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(.white, lineWidth: 1)
+        )
+        .animation(.snappy(duration: 0.25), value: draft.format)
+    }
+}
+
 /// A card with one editable row per player of a team.
 struct TeamCard: View {
     let title: String
@@ -11,14 +50,18 @@ struct TeamCard: View {
         VStack(spacing: 0) {
             // min() evita crash se o array for menor que o formato.
             ForEach(0..<min(count, players.count), id: \.self) { index in
-                if index > 0 { Divider() }
-                PlayerRow(
-                    name: $players[index],
-                    placeholder: "Jogador \(index + 1) (opcional)",
-                    teamTitle: title, color: color, icon: icon
-                )
+                VStack {
+                    if index > 0 { Divider() }
+                    PlayerRow(
+                        name: $players[index],
+                        placeholder: "Jogador \(index + 1) (opcional)",
+                        teamTitle: title, color: color, icon: icon
+                    )
+                }
+                .transition(.opacity)
             }
         }
+        .clipped()
         .padding(.horizontal)
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
     }
