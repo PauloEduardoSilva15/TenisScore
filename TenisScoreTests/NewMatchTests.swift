@@ -57,4 +57,18 @@ struct NewMatchTests {
             #expect(match.format == nil)
         }
     }
+    
+    @Test("Shuffle keeps all players")
+    func shuffleKeepsAllPlayers() {
+        var draft = NewMatchDraft()
+        draft.format = .pairs
+        draft.randomTeamPlayers = true
+        draft.teamA = ["Ana", "Bia"]
+        draft.teamB = ["Caio", "Duda"]
+
+        let match = draft.makeMatch()
+
+        #expect(Set(match.teamA + match.teamB) == ["Ana", "Bia", "Caio", "Duda"])
+        #expect(match.teamA.count == 2 && match.teamB.count == 2)
+    }
 }

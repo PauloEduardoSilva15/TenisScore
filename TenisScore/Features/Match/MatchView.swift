@@ -5,8 +5,8 @@
 //  Created by Igor Carrasco on 23/11/26.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct MatchView: View {
     @Environment(AppRouter.self) private var router
@@ -90,16 +90,23 @@ struct MatchView: View {
             Button("Continuar jogando", role: .cancel) {}
             Button("Encerrar", role: .destructive) {
                 do {
-                    try viewModel.cancel(using: MatchRepository(context: modelContext))
+                    try viewModel.cancel(
+                        using: MatchRepository(context: modelContext)
+                    )
                     router.popAll()
                 } catch {
                     showCancelError = true
                 }
             }
         } message: {
-            Text("A partida ficará marcada como cancelada no histórico e não poderá ser retomada.")
+            Text(
+                "A partida ficará marcada como cancelada no histórico e não poderá ser retomada."
+            )
         }
-        .alert("Não foi possível encerrar a partida", isPresented: $showCancelError) {
+        .alert(
+            "Não foi possível encerrar a partida",
+            isPresented: $showCancelError
+        ) {
             Button("OK", role: .cancel) {}
         }
     }
@@ -107,5 +114,22 @@ struct MatchView: View {
     private func presentResult(_ result: StageResult?) {
         guard let result else { return }
         router.push(.endStageView(match: viewModel.match, result: result))
+    }
+}
+
+#Preview {
+    NavigationStack {
+        MatchView(
+            match: Match(
+                teamA: ["Duque"],
+                teamB: ["Igor"],
+                rules: MatchRules(
+                    bestOf: .three,
+                    usesTieBreak: false,
+                    firstServer: .a
+                )
+            )
+        )
+        .environment(AppRouter())
     }
 }

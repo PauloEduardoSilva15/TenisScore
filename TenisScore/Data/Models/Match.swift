@@ -13,7 +13,7 @@ nonisolated enum MatchFormat: Int, CaseIterable {
     case pairs = 2
 
     var playersPerTeam: Int { rawValue }
-    var name: String { self == .singles ? "Simples" : "Duplas" }
+    var name: String { self == .singles ? "Individual" : "Duplas" }
 }
 
 /// Class do jogo em si.
@@ -28,6 +28,8 @@ class Match {
     var teamBName: String = "Time B"
     var rules: MatchRules
     var isCancelled: Bool = false
+    
+    var createdAt = Date.now
     
     /// The record of who won each point.
     ///
