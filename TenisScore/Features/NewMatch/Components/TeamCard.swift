@@ -10,23 +10,37 @@ import SwiftUI
 /// A view with all the team form components
 struct TeamFields: View {
     @Binding var draft: NewMatchDraft
-        
+
     var body: some View {
         VStack(spacing: 12) {
             HStack {
                 Text("Jogadores")
                 Spacer()
-                Text("Times")
-                Image(systemName: "line.3.horizontal.decrease")
             }
             .foregroundStyle(.titleBtnText)
-            
-            TeamCard(title: "Time A", color: .team1, icon: "tennisball.fill", players: $draft.teamA, count: draft.format.playersPerTeam)
-            
+
+            TeamCard(
+                title: "Time A",
+                color: .team1,
+                icon: "tennisball.fill",
+                players: $draft.teamA,
+                count: draft.format.playersPerTeam,
+                side: .a,
+                onMove: move
+            )
+
             Image(systemName: "xmark")
                 .foregroundStyle(.white.opacity(0.7))
-            
-            TeamCard(title: "Time B", color: .team2, icon: "tennisball.fill", players: $draft.teamB, count: draft.format.playersPerTeam)
+
+            TeamCard(
+                title: "Time B",
+                color: .team2,
+                icon: "tennisball.fill",
+                players: $draft.teamB,
+                count: draft.format.playersPerTeam,
+                side: .b,
+                onMove: move
+            )
         }
         .padding()
         .overlay(
@@ -34,6 +48,36 @@ struct TeamFields: View {
                 .stroke(.white, lineWidth: 1)
         )
         .animation(.snappy(duration: 0.25), value: draft.format)
+    }
+
+    private func move(_ dragged: String?, toTeam targetTeam: Side, index targetIndex: Int) -> Bool {
+        guard let dragged else { return false }
+
+        if let sourceIndex = draft.teamA.firstIndex(of: dragged) {
+            if targetTeam == .a {
+                guard sourceIndex != targetIndex else { return false }
+                draft.teamA.swapAt(sourceIndex, targetIndex)
+            } else {
+                let temp = draft.teamB[targetIndex]
+                draft.teamB[targetIndex] = draft.teamA[sourceIndex]
+                draft.teamA[sourceIndex] = temp
+            }
+            return true
+        }
+
+        if let sourceIndex = draft.teamB.firstIndex(of: dragged) {
+            if targetTeam == .b {
+                guard sourceIndex != targetIndex else { return false }
+                draft.teamB.swapAt(sourceIndex, targetIndex)
+            } else {
+                let temp = draft.teamA[targetIndex]
+                draft.teamA[targetIndex] = draft.teamB[sourceIndex]
+                draft.teamB[sourceIndex] = temp
+            }
+            return true
+        }
+
+        return false
     }
 }
 
@@ -43,12 +87,12 @@ struct TeamCard: View {
     let color: Color
     let icon: String
     @Binding var players: [String]
-    /// How many rows to show, according to the chosen format.
     let count: Int
+    let side: Side
+    let onMove: (String?, Side, Int) -> Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            // min() evita crash se o array for menor que o formato.
             ForEach(0..<min(count, players.count), id: \.self) { index in
                 VStack {
                     if index > 0 { Divider() }
@@ -59,6 +103,9 @@ struct TeamCard: View {
                     )
                 }
                 .transition(.opacity)
+                .dropDestination(for: String.self) { items, _ in
+                    onMove(items.first, side, index)
+                }
             }
         }
         .clipped()
@@ -89,7 +136,12 @@ struct PlayerRow: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(.white.opacity(0.7), in: .capsule)
+            Image(systemName: "line.3.horizontal")
+                .draggable(name)
+                .disabled(name.isEmpty)
         }
         .padding(.vertical, 14)
     }
+
+    
 }
