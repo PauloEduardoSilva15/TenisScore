@@ -38,15 +38,36 @@ struct headerSectionCard: View {
                 Text("Partida de Tênis")
                     .font(.title3)
                     .fontWeight(.semibold)
-                    .foregroundStyle(.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                
+                Spacer()
+                
+                Text(formattedDate(match.createdAt))
                 
             }
                         
             Text([match.format?.name, match.rules.bestOf.name].compactMap { $0 }.joined(separator: " ∙ "))
                 .font(.footnote)
-                .foregroundStyle(.text)
         }
+        .foregroundStyle(.text)
+    }
+    
+    private func formattedDate(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let now = Date()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "pt_BR")
+
+        if calendar.isDate(date, equalTo: now, toGranularity: .month) {
+            formatter.dateFormat = "dd/MM HH:mm" // 24/11 14:30
+        } else if calendar.isDate(date, equalTo: now, toGranularity: .year) {
+            formatter.dateFormat = "dd/MMM"     // 24/nov
+        } else {
+            formatter.dateFormat = "dd/MM/yyyy" // 24/11/2026
+        }
+
+        return formatter.string(from: date)
+            .replacingOccurrences(of: ".", with: "")
     }
 }
 
@@ -65,9 +86,8 @@ struct bodySectionCard: View {
                 .foregroundStyle(.text)
             
             HStack(spacing: 12) {
-                #warning("Fazer um init diferente para cada estilo de botao de times que tem (3 no total)")
-                ScoreTeamCard(match: match, side: .a, teamColor: .red)
-                ScoreTeamCard(match: match, side: .b, teamColor: .blue)
+                MatchScoreComponent(match: match, side: .a, teamColor: .red)
+                MatchScoreComponent(match: match, side: .b, teamColor: .blue)
             }
         }
     }

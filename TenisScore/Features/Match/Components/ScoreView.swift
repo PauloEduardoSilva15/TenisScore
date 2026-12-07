@@ -29,6 +29,7 @@ struct ScoreView: View {
                         .bold()
 
                     Text(viewModel.match.teamA.joined(separator: " • "))
+                        .lineLimit(2)
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -40,6 +41,7 @@ struct ScoreView: View {
                         .bold()
 
                     Text(viewModel.match.teamB.joined(separator: " • "))
+                        .lineLimit(2)
 //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -54,6 +56,7 @@ struct ScoreView: View {
                     .font(.largeTitle)
                     .fontWeight(.semibold)
                     .padding(.vertical, 20)
+                
                 Text("\(viewModel.match.score.setB)")
                     .foregroundStyle(Color("Team2"))
                     .frame(maxWidth: .infinity)

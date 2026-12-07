@@ -29,6 +29,8 @@ class Match {
     var rules: MatchRules
     var isCancelled: Bool = false
     
+    var createdAt = Date.now
+    
     /// The record of who won each point.
     ///
     /// - Important: Read freely, but change it only through ``MatchViewModel``,

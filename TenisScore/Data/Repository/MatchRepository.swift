@@ -17,7 +17,11 @@ class MatchRepository {
     }
     
     func fetchAll() throws -> [Match] {
-        try context.fetch(FetchDescriptor<Match>())
+        try context.fetch(FetchDescriptor<Match>(
+            sortBy: [
+                SortDescriptor(\.createdAt, order: .reverse)
+            ]
+        ))
     }
     
     func fetch(by id: UUID) throws -> Match? {
