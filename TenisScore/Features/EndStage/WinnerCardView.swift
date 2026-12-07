@@ -40,7 +40,7 @@ struct WinnerCardView: View {
                 }
                 Text(result.winner == .a ? "\(match.teamA.joined(separator: " • "))" : "\(match.teamB.joined(separator: " • "))")
                 
-                if match.curGameNum != 1 && match.curGameNum % 2 == 1 {
+                if match.score.gamesPlayed % 2 == 1 {
                     Text("Troquem o lado da quadra")
                 }
             }
