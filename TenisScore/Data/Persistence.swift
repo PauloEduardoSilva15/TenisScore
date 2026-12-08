@@ -8,6 +8,8 @@
 import Foundation
 import SwiftData
 
+
+/// Control Container for persitence of SwiftData Model
 enum Persistence {
     static let schema = Schema([
         Match.self

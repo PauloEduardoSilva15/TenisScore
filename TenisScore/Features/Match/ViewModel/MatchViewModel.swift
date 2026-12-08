@@ -8,12 +8,16 @@
 import Foundation
 import Observation
 
+///The struct receive result of match and winer of every stage
 struct StageResult: Hashable {
+    
+    /// The enum contains games and sets quantity of match
     enum Stage: Hashable {
         case game(number: Int), set(number: Int), match
     }
-
+    ///Stage of match
     let stage: Stage
+    ///Winer Side of game, set or match
     let winner: Side
 }
 
