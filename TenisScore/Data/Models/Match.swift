@@ -8,27 +8,57 @@
 import Foundation
 import SwiftData
 
+/// The number of players on each team.
 nonisolated enum MatchFormat: Int, CaseIterable {
+    /// One player per team.
     case singles = 1
+    /// Two players per team.
     case pairs = 2
 
+    /// How many players each team has.
     var playersPerTeam: Int { rawValue }
+    
+    /// The label shown to the user, in Portuguese
     var name: String { self == .singles ? "Individual" : "Duplas" }
 }
 
-/// Class do jogo em si.
+/// A tennis match, saved with SwiftData.
 ///
-/// Recebe o nome dos jogadores de cada time, as regras da partida definidas pelo usuário e inicia o histórico dos pontos da partida.
+/// A match holds the two teams, the ``MatchRules`` chosen by the user and the
+///  ``PointHistory`` of the points played.
+///
+///  ## How the score works
+///
+///  The match stores only who won each point. Everything else, such as ``score``,
+///  ``whoServes`` and ``winner``, is computed from ``history``. This keeps a single
+///  source of truth, so undo and redo never leave the scoreboard inconistent.
+///
+///  - Note: These computed properties replay the whole history on every access.
+///  When reading several values from ``score``, store it in a local constant first.
 @Model
 class Match {
+    /// The unique identifier of the match.
     var id: UUID
+    
+    /// The player names of side A.
     var teamA: [String]
+    
+    /// The player names of side B.
     var teamB: [String]
+    
+    /// The display name of  side A.
     var teamAName: String = "Time A"
+    
+    /// The display name of side B.
     var teamBName: String = "Time B"
+    
+    /// The rules chosen when the match was created.
     var rules: MatchRules
+    
+    /// Whether the players abandoned the match. A cancelled match has no ``winner``
     var isCancelled: Bool = false
     
+    /// When the match was created.
     var createdAt = Date.now
     
     /// Accumulated time spent on the active match screen, in seconds.
@@ -42,15 +72,19 @@ class Match {
     
     /// The side serving the current game.
     ///
-    /// The first server comes from ``MatchRules/firstServer``, chosen once when the match is created.
-    /// After that, it alternates every finished game.
+    /// ``MatchRules/firstServer`` serves the first game, and the serve then
+    /// alternates after every finished game.
+    ///
+    /// - Note: The serve does not rotate during a tie-break, and in doubles this
+    /// identifies the serving team, not the individual player.
     var whoServes: Side {
         score.gamesPlayed.isMultiple(of: 2) ? rules.firstServer : rules.firstServer.opponent
     }
     
-    /// The side that won the match, or `nil` while it is still being played.
+    /// The side that won the match.
     ///
-    /// A side wins after reaching ``MatchRules/BestOf/setsToWin`` sets.
+    /// A side wins after reaching ``MatchRules/BestOf/setsToWin`` sets,
+    /// The value is `nil`while the match is being played or if it was cancelled.
     var winner: Side? {
         guard !isCancelled else { return nil }
         let score = score
@@ -60,13 +94,15 @@ class Match {
         return nil
     }
 
-    /// A match ends when a side wins or the players cancel it.
+    /// Wheteher the match is over, either because a side won or because it was cancelled.
     var isFinished: Bool { isCancelled || winner != nil }
     
+    /// The number of the current game within the current set, starting at 1.
     var curGameNum: Int {
         self.score.gameA + self.score.gameB + 1
     }
     
+    /// The current scoreboard, rebuilt from ``history``.
     var score: Score {
         let score = Score(usesTieBreak: rules.usesTieBreak)
         for side in self.history.points {
@@ -75,15 +111,30 @@ class Match {
         return score
     }
     
+    /// The format of the match, based on the team sizes.
+    ///
+    /// The value is `nil` if the teams have different sizes or a size other than one or two.
     var format: MatchFormat? {
         guard teamA.count == teamB.count else { return nil }
         return MatchFormat(rawValue: teamA.count)
     }
 
+    /// Returns the display name of a side.
+    ///
+    /// - Parameter side: The side to look up.
+    /// - Returns: ``teamAName`` or ``teamBName``
     func teamName(for side: Side) -> String {
         side == .a ? teamAName : teamBName
     }
 
+    /// Creates a new match with no points played.
+    ///
+    /// - Parameters:
+    ///     - teamA: The player names of side A.
+    ///     - teamB: The playe names of side B.
+    ///     - rules: the rules of the match.
+    ///     - teamAName: The display name of side A.
+    ///     - teamBName: The display name of side B.
     init(teamA: [String], teamB: [String], rules: MatchRules,
          teamAName: String = "Time A", teamBName: String = "Time B") {
         self.id = UUID()
@@ -92,27 +143,5 @@ class Match {
         self.teamAName = teamAName
         self.teamBName = teamBName
         self.rules = rules
-        //self.whoServes = rules.firstServer
     }
-    
-//    func getTeam(by side: Side) -> [String] {
-//        return side == .a ? self.teamA : self.teamB
-//    }
-//    
-//    func addPoint(_ side: Side) { self.history.record(side) }
-//    func undo() { self.history.undo() }
-//    func redo() { self.history.redo() }
 }
-
-//#Playground {
-//    var match = Match(teamA: ["f"], teamB: ["s"])
-//    for _ in 1...2{
-//        for _ in 1...4{
-//            match.addA()
-//        }
-//        for _ in 1...4{
-//            match.addB()
-//        }
-//        
-//    }
-//}
