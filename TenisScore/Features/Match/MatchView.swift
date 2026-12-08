@@ -34,7 +34,9 @@ struct MatchView: View {
                     Text("Pontuação")
                         .font(.title3)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.textWhiteBg)
+                        .foregroundStyle(
+                            .text
+                        )
                     
                     HStack(spacing: 16) {
                         Button {
@@ -63,7 +65,7 @@ struct MatchView: View {
             Button(role: .destructive) {
                 showEndAlert = true
             } label: {
-                Text("Encerrar partida")
+                Text("Cancelada partida")
                     .padding()
                     .frame(maxWidth: .infinity)
                     .glassEffect(.regular.interactive(), in: .capsule)

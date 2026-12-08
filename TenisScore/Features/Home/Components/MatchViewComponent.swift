@@ -87,8 +87,11 @@ struct bodySectionCard: View {
             
             HStack(spacing: 12) {
                 MatchScoreComponent(match: match, side: .a, teamColor: .red)
+                    .frame(maxHeight: .infinity)
                 MatchScoreComponent(match: match, side: .b, teamColor: .blue)
+                    .frame(maxHeight: .infinity)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -15,7 +15,7 @@ struct NewMatchDraft {
     var teamA = ["", ""]
     var teamB = ["", ""]
     var randomTeamPlayers = false
-    var randomServe = false
+    var randomServe = true
 
     func makeMatch() -> Match {
         let count = format.playersPerTeam

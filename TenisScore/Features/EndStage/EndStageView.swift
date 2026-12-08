@@ -20,8 +20,10 @@ struct EndStageView: View {
         ZStack {
             AppBackgroundImg(Image("AppBackgroundImg"))
 
-            VStack(spacing: 250) {
+            VStack {
+                Spacer()
                 WinnerCardView(match: match, result: result)
+                Spacer()
                 ConfirmButton(result.stage == .match ? "Voltar para o começo" : "Continuar partida") {
                     if result.stage == .match {
                         router.popAll()
@@ -31,9 +33,7 @@ struct EndStageView: View {
                 }
             }
             .padding()
-            .padding(.top, 250)
         }
-        .ignoresSafeArea()
         .confettiCannon(trigger: $trigger, num: 500, confettiSize: 10, rainHeight: 1000.0, radius: 450)
         .onAppear {
             trigger += 40

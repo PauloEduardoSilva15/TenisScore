@@ -42,6 +42,7 @@ struct MatchScoreComponent: View {
                 .font(.title2.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
+//                .lineLimit(2, reservesSpace: true)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
 
@@ -52,7 +53,9 @@ struct MatchScoreComponent: View {
             .font(.system(size: 66, weight: .bold))
 
             Text(matchSide.joined(separator: " · "))
+                .lineLimit(2)
                 .frame(maxWidth: .infinity)
+            Spacer()
         }
         .foregroundStyle(.white)
         .padding()
