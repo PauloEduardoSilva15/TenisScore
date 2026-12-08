@@ -1,10 +1,10 @@
 #  ``TenisScore``
 
-Um app de gerenciamento de placar de partidas de tênis
+An app to manage a tennis matches's score
 
 ## Overview
 
-Um app feito SwiftUI para iOS de gerenciamento de placar de partidas de tênis, mostrando placar com pontuação, games e sets, além de mostrar quem saca no começo de todo game.
+An app developed for iOS to manage the score of a tennis match, showing points, games and sets per side, while also showing who will serve at the start of every game.
 
 ## Topics
 
@@ -51,7 +51,7 @@ Um app feito SwiftUI para iOS de gerenciamento de placar de partidas de tênis, 
 - ``WinnerCardView``
 - ``StageResult``
 
-### Components Compartilhados
+### Shared Components
 
 - ``ConfirmButton``
 - ``LiquidGlassCard``
