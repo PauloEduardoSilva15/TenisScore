@@ -24,13 +24,28 @@ struct EndStageView: View {
                 Spacer()
                 WinnerCardView(match: match, result: result)
                 Spacer()
-                ConfirmButton(result.stage == .match ? "Voltar para o começo" : "Continuar partida") {
+                
+                Button {
                     if result.stage == .match {
                         router.popAll()
                     } else {
                         router.pop()
                     }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(result.stage == .match ? "Voltar para meus Jogos" : "Iniciar próximo Game")
+                        Image(systemName: "tennis.racket")
+                    }
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(.btnBackground, in: Capsule())
+                    .glassEffect(.regular.tint(.btnBackground).interactive(), in: Capsule())
                 }
+                .buttonStyle(.plain)
+                
             }
             .padding()
         }

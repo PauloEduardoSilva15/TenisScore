@@ -49,6 +49,7 @@ struct ScoreView: View {
 
                     Text(viewModel.match.teamA.joined(separator: " • "))
                         .lineLimit(2)
+                        .foregroundStyle(.text)
                     //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -67,6 +68,7 @@ struct ScoreView: View {
 
                     Text(viewModel.match.teamB.joined(separator: " • "))
                         .lineLimit(2)
+                        .foregroundStyle(.text)
                     //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
@@ -109,6 +111,7 @@ struct ScoreView: View {
                 Text("Sets")
                     .font(.subheadline)
                     .fontWeight(.semibold)
+                    .foregroundStyle(.text)
             }
             Spacer()
             Divider()
@@ -149,6 +152,7 @@ struct ScoreView: View {
                 Text("Games")
                     .font(.subheadline)
                     .fontWeight(.semibold)
+                    .foregroundStyle(.text)
             }
         }
         .ignoresSafeArea(.all, edges: .bottom)

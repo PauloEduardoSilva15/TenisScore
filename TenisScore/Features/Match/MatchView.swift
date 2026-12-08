@@ -65,7 +65,7 @@ struct MatchView: View {
             Button(role: .destructive) {
                 showEndAlert = true
             } label: {
-                Text("Cancelada partida")
+                Text("Cancelar partida")
                     .padding()
                     .frame(maxWidth: .infinity)
                     .glassEffect(.regular.interactive(), in: .capsule)
@@ -119,9 +119,9 @@ struct MatchView: View {
                 }
             }
         }
-        .alert("Encerrar partida?", isPresented: $showEndAlert) {
+        .alert("Cancelar partida?", isPresented: $showEndAlert) {
             Button("Continuar jogando", role: .cancel) {}
-            Button("Encerrar", role: .destructive) {
+            Button("Cancelar", role: .destructive) {
                 do {
                     try viewModel.cancel(
                         using: MatchRepository(context: modelContext)
@@ -137,7 +137,7 @@ struct MatchView: View {
             )
         }
         .alert(
-            "Não foi possível encerrar a partida",
+            "Não foi possível cancelar a partida",
             isPresented: $showCancelError
         ) {
             Button("OK", role: .cancel) {}

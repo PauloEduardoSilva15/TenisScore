@@ -21,7 +21,8 @@ struct ConfirmMatchView: View {
 
             Spacer()
 
-            ConfirmButton("Iniciar primeiro Game") {
+            
+            Button {
                 do {
                     try MatchRepository(context: modelContext).save(match)
                 } catch {
@@ -31,7 +32,20 @@ struct ConfirmMatchView: View {
                 withAnimation {
                     router.path = [.matchView(match: match)]
                 }
+            } label: {
+                HStack(spacing: 4) {
+                    Text("Iniciar primeiro Game")
+                    Image(systemName: "tennis.racket")
+                }
+                .font(.body.weight(.medium))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(.btnBackground, in: Capsule())
+                .glassEffect(.regular.tint(.btnBackground).interactive(), in: Capsule())
             }
+            .buttonStyle(.plain)
 
         }
         .padding()

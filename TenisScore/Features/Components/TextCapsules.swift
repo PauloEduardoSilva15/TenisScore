@@ -19,9 +19,12 @@ struct ServeTextCapsule: View {
             Spacer()
 
             Text(
-                "\(match.teamName(for: match.whoServes)) - \(match.whoServes == .a ? match.teamA.randomElement()! : match.teamB.randomElement()!)"
+                "\(match.teamName(for: match.whoServes)) \(match.whoServes == .a ? match.teamA.randomElement()! : match.teamB.randomElement()!)"
             )
             Image(systemName: "figure.tennis")
+                .foregroundStyle(
+                    match.whoServes.color
+                )
         }
         .font(.subheadline)
         .fontWeight(.semibold)

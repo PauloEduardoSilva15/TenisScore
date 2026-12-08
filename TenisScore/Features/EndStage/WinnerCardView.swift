@@ -29,19 +29,22 @@ struct WinnerCardView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(typeText)
                     .font(.subheadline)
+                    .foregroundStyle(.text)
                 HStack {
                     Text("Vitória de \(match.teamName(for: result.winner))")
                         .bold()
                         .font(.title2)
-                        .foregroundStyle(result.winner == .a ? .team1 : .team2)
+                        .foregroundStyle(.text)
                     
                     Image(systemName: "tennisball.fill")
                         .foregroundStyle(result.winner == .a ? .team1 : .team2)
                 }
                 Text(result.winner == .a ? "\(match.teamA.joined(separator: " • "))" : "\(match.teamB.joined(separator: " • "))")
+                    .foregroundStyle(.text)
                 
                 if match.score.gamesPlayed % 2 == 1 {
                     Text("Troquem o lado da quadra")
+                        .foregroundStyle(.text)
                 }
             }
             .padding(.top)
