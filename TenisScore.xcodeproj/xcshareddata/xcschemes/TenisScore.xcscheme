@@ -16,7 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "000000000000000100000000"
-               BuildableName = "TenisScore.app"
+               BuildableName = "LoveTennis.app"
+               BlueprintName = "LoveTennis"
                ReferencedContainer = "container:TenisScore.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -34,7 +35,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D9AB631230B60654003D2394"
-               BuildableName = "TenisScoreTests.xctest"
+               BuildableName = "LoveTennisTests.xctest"
+               BlueprintName = "LoveTennisTests"
                ReferencedContainer = "container:TenisScore.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -56,7 +58,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "TenisScore.app"
+            BuildableName = "LoveTennis.app"
+            BlueprintName = "LoveTennis"
             ReferencedContainer = "container:TenisScore.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -78,7 +81,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "TenisScore.app"
+            BuildableName = "LoveTennis.app"
+            BlueprintName = "LoveTennis"
             ReferencedContainer = "container:TenisScore.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
