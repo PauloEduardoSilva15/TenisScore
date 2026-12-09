@@ -24,32 +24,32 @@
       "kind": "folder",
       "path": "TenisScore",
       "target-membership": [
-        "TenisScore",
+        "LoveTennis",
       ],
       "membership-exceptions": [
         {
-          "target": "TenisScore",
+          "target": "LoveTennis",
           "exclusions": [
             "Info.plist",
           ],
         },
       ],
     },
-    { "kind": "folder", "path": "TenisScoreTests", "target-membership": [ "TenisScoreTests" ] },
+    { "kind": "folder", "path": "TenisScoreTests", "target-membership": [ "LoveTennisTests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/TenisScore.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/TenisScoreTests.xctest", "id": "D9AB631330B60654003D2394", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/LoveTennis.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/LoveTennisTests.xctest", "id": "D9AB631330B60654003D2394", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "TenisScore",
+      "name": "LoveTennis",
       "id": "000000000000000100000000",
-      "product": "Products/TenisScore.app",
+      "product": "Products/LoveTennis.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -75,7 +75,7 @@
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "TenisScore/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Placar de Tênis",
+        "INFOPLIST_KEY_CFBundleDisplayName": "LoveTennis",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.sports",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
@@ -108,13 +108,13 @@
         "TARGETED_DEVICE_FAMILY": "1",
       },
     }, {
-      "name": "TenisScoreTests",
+      "name": "LoveTennisTests",
       "id": "D9AB631230B60654003D2394",
-      "product": "Products/TenisScoreTests.xctest",
+      "product": "Products/LoveTennisTests.xctest",
       "product-type": "bundle.unit-test",
-      "test-host-target": "TenisScore",
+      "test-host-target": "LoveTennis",
       "dependencies": [
-        "TenisScore",
+        "LoveTennis",
       ],
       "build-phases": [
         "compile-sources",
