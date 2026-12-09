@@ -8,12 +8,12 @@
 import Foundation
 import SwiftData
 
-@MainActor
 
 
-///Repository of Match class
+/// Repository of Match class
 ///
-///Receive the ModelContext for communicate between Views and Match Class
+/// Receive the ModelContext for communicate between Views and Match Class
+@MainActor
 class MatchRepository {
     private let context: ModelContext
 

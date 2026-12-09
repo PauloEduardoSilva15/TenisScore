@@ -112,6 +112,7 @@ struct NewMatchView: View {
     }
 }
 
+/// Component for the title section of the form to create and configure a new ``Match``
 struct FormSectionTitle: View {
     let text: String
 

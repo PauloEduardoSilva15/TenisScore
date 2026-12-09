@@ -1,6 +1,7 @@
 import SwiftData
 import SwiftUI
 
+/// Main app view
 @main struct MyApp: App {
     /// Stores the application's navigation router.
     ///

@@ -30,6 +30,7 @@ struct MatchViewComponent: View {
     }
 }
 
+/// Component view for the top part of the Match view.
 struct headerSectionCard: View {
     let match: Match
 
@@ -72,6 +73,7 @@ struct headerSectionCard: View {
     }
 }
 
+/// Component view for the body part of the Match view.
 struct bodySectionCard: View {
     let match: Match
     
@@ -97,6 +99,7 @@ struct bodySectionCard: View {
     }
 }
 
+/// Component view for the bottom part of the Match view.
 struct FooterSectionCard: View {
     private let cardCornerRadius: CGFloat = 28
     
@@ -136,6 +139,7 @@ struct FooterSectionCard: View {
     }
 }
 
+/// Custom divider with bigger line width than the default ``Divider()``
 struct CustomDivider: View {
     let viewPadding: CGFloat
     
