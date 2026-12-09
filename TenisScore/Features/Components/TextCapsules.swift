@@ -21,9 +21,8 @@ struct ServeTextCapsule: View {
             Text("Saque do Game:")
             Spacer()
 
-            Text(
-                "\(match.teamName(for: match.whoServes)) \(match.whoServes == .a ? match.teamA.randomElement()! : match.teamB.randomElement()!)"
-            )
+            Text("\(match.teamName(for: match.whoServes)) \(match.serverName)")
+            
             Image(systemName: "figure.tennis")
                 .foregroundStyle(
                     match.whoServes.color
