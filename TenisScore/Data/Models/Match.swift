@@ -81,6 +81,16 @@ class Match {
         score.gamesPlayed.isMultiple(of: 2) ? rules.firstServer : rules.firstServer.opponent
     }
     
+    /// The name of the player serving the current game.
+    ///
+    /// Teams alternate every game, and the players of each team take turns
+    /// serving in the order they were entered.
+    var serverName: String {
+        let players = whoServes == .a ? teamA : teamB
+        guard !players.isEmpty else { return "" }
+        return players[(score.gamesPlayed / 2) % players.count]
+    }
+    
     /// The side that won the match.
     ///
     /// A side wins after reaching ``MatchRules/BestOf/setsToWin`` sets,
