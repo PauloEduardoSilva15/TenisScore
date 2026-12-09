@@ -7,16 +7,27 @@
 
 import Foundation
 
+/// Initialize a new match
 struct NewMatchDraft {
+    /// Quantity players in match. Singles or Pairs
     var format: MatchFormat = .singles
+    /// Quantity of sets. 3 sets or 5 sets
     var bestOf: MatchRules.BestOf = .three
+    /// Team A name
     var teamAName = ""
+    /// Team B name
     var teamBName = ""
+    /// Names of Team A players
     var teamA = ["", ""]
+    /// Names of Team B players
     var teamB = ["", ""]
+    /// Random players in teams
     var randomTeamPlayers = false
+    /// Random players serve
     var randomServe = true
 
+    
+    /// Create a Match
     func makeMatch() -> Match {
         let count = format.playersPerTeam
         let enteredPlayers = teamA.prefix(count) + teamB.prefix(count)
@@ -32,7 +43,7 @@ struct NewMatchDraft {
                      rules: rules, teamAName: resolvedName(teamAName, fallback: "Time A"),
                      teamBName: resolvedName(teamBName, fallback: "Time B"))
     }
-
+    /// Formatted names
     private func resolvedName(_ input: String, fallback: String) -> String {
         let name = input.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty ? fallback : name
