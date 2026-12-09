@@ -6,6 +6,7 @@
 //
 import SwiftUI
 
+/// Component for the team color square with team name and score.
 struct MatchScoreComponent: View {
     public enum TeamColor {
         case blue
@@ -52,7 +53,9 @@ struct MatchScoreComponent: View {
             .font(.system(size: 66, weight: .bold))
 
             Text(matchSide.joined(separator: " · "))
+                .lineLimit(2)
                 .frame(maxWidth: .infinity)
+            Spacer()
         }
         .foregroundStyle(.white)
         .padding()

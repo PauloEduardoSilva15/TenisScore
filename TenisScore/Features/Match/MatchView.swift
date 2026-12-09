@@ -8,11 +8,14 @@
 import SwiftData
 import SwiftUI
 
+/// Main view for the match User can see both teams score and increase points using the team color buttons.
 struct MatchView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
 
-    private var viewModel: MatchViewModel
+    @State private var viewModel: MatchViewModel
+    @State private var isVisible = false
 
     @State private var showEndAlert = false
     @State private var showCancelError = false
@@ -28,35 +31,42 @@ struct MatchView: View {
             Spacer()
 
             VStack {
-                Text("Pontuação")
-                    .font(.title)
-                    .fontWeight(.semibold)
-
-                HStack(spacing: 16) {
-                    Button {
-                        presentResult(viewModel.addPoint(.a))
-                    } label: {
-                        MatchScoreView(viewModel: viewModel, side: .a)
+                VStack(alignment: .leading) {
+                    Text("Pontuação")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(
+                            .text
+                        )
+                    
+                    HStack(spacing: 16) {
+                        Button {
+                            presentResult(viewModel.addPoint(.a))
+                        } label: {
+                            MatchScoreView(viewModel: viewModel, side: .a)
+                        }
+                        
+                        Button {
+                            presentResult(viewModel.addPoint(.b))
+                        } label: {
+                            MatchScoreView(viewModel: viewModel, side: .b)
+                        }
                     }
-
-                    Button {
-                        presentResult(viewModel.addPoint(.b))
-                    } label: {
-                        MatchScoreView(viewModel: viewModel, side: .b)
-                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
 
                 ServeTextCapsule(match: viewModel.match)
             }
-            .padding()
             .glassEffect(.regular, in: .rect(cornerRadius: 30))
 
+            Spacer()
+            
             Button(role: .destructive) {
                 showEndAlert = true
             } label: {
-                Text("Encerrar partida")
+                Text("Cancelar partida")
                     .padding()
                     .frame(maxWidth: .infinity)
                     .glassEffect(.regular.interactive(), in: .capsule)
@@ -70,6 +80,30 @@ struct MatchView: View {
         }
         .navigationTitle("Partida em Andamento")
         .toolbarTitleDisplayMode(.inline)
+        .onAppear {
+            isVisible = true
+            if scenePhase == .active {
+                viewModel.startTimer()
+            }
+        }
+        .onDisappear {
+            isVisible = false
+            viewModel.pauseTimer()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && isVisible {
+                viewModel.startTimer()
+            } else {
+                viewModel.pauseTimer()
+            }
+        }
+        .onChange(of: viewModel.isFinished) { _, isFinished in
+            if isFinished {
+                viewModel.pauseTimer()
+            } else if isVisible && scenePhase == .active {
+                viewModel.startTimer()
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -86,9 +120,9 @@ struct MatchView: View {
                 }
             }
         }
-        .alert("Encerrar partida?", isPresented: $showEndAlert) {
+        .alert("Cancelar partida?", isPresented: $showEndAlert) {
             Button("Continuar jogando", role: .cancel) {}
-            Button("Encerrar", role: .destructive) {
+            Button("Cancelar", role: .destructive) {
                 do {
                     try viewModel.cancel(
                         using: MatchRepository(context: modelContext)
@@ -104,7 +138,7 @@ struct MatchView: View {
             )
         }
         .alert(
-            "Não foi possível encerrar a partida",
+            "Não foi possível cancelar a partida",
             isPresented: $showCancelError
         ) {
             Button("OK", role: .cancel) {}

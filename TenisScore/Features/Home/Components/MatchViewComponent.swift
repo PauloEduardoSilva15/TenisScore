@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Card component for Home View. It style the card of on going, ended and cancealled matchs.
 struct MatchViewComponent: View {
     let match: Match
     private let paddingDefaultValueForThisView: CGFloat = 18
@@ -29,6 +30,7 @@ struct MatchViewComponent: View {
     }
 }
 
+/// Component view for the top part of the Match view.
 struct headerSectionCard: View {
     let match: Match
 
@@ -71,6 +73,7 @@ struct headerSectionCard: View {
     }
 }
 
+/// Component view for the body part of the Match view.
 struct bodySectionCard: View {
     let match: Match
     
@@ -87,12 +90,16 @@ struct bodySectionCard: View {
             
             HStack(spacing: 12) {
                 MatchScoreComponent(match: match, side: .a, teamColor: .red)
+                    .frame(maxHeight: .infinity)
                 MatchScoreComponent(match: match, side: .b, teamColor: .blue)
+                    .frame(maxHeight: .infinity)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
 
+/// Component view for the bottom part of the Match view.
 struct FooterSectionCard: View {
     private let cardCornerRadius: CGFloat = 28
     
@@ -132,6 +139,7 @@ struct FooterSectionCard: View {
     }
 }
 
+/// Custom divider with bigger line width than the default ``Divider()``
 struct CustomDivider: View {
     let viewPadding: CGFloat
     

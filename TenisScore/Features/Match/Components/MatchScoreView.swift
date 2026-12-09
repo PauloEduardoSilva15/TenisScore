@@ -7,8 +7,8 @@
 
 import SwiftUI
 
+/// Team card square with team color, team name and score.
 struct MatchScoreView: View {
-//    var match: Match
     let viewModel: MatchViewModel
     let side: Side
     
@@ -16,14 +16,6 @@ struct MatchScoreView: View {
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
 
     @State private var showScoringError = false
-
-    //let onWin: (ScoringResult) -> Void
-
-    //    private var currentPoints: Int {
-    //        match.activeSet?.activeGame?.points.first {
-    //            $0.matchSide.id == side.id
-    //        }?.points ?? 0
-    //    }
 
     var body: some View {
         VStack {
@@ -33,8 +25,7 @@ struct MatchScoreView: View {
                     .font(.callout)
                     .fontWeight(.semibold)
                 Text(
-                    viewModel.points(for: side),
-                    format: .number
+                    viewModel.formattedPoints(for: side)
                 )
                 .contentTransition(.numericText())
                 .font(
@@ -55,6 +46,7 @@ struct MatchScoreView: View {
                     .glassEffect(.regular.tint(side.color).interactive(), in: .rect(cornerRadius: 30))
             }
         }
+        .foregroundStyle(.white)
         .alert(
             "Não foi possível atualizar o placar",
             isPresented: $showScoringError

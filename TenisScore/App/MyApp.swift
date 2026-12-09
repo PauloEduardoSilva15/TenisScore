@@ -1,6 +1,7 @@
 import SwiftData
 import SwiftUI
 
+/// Main app view
 @main struct MyApp: App {
     /// Stores the application's navigation router.
     ///
@@ -17,8 +18,8 @@ import SwiftUI
         UINavigationBar.appearance().titleTextAttributes = white
     }
     
-    static let rulesMockUp: MatchRules = MatchRules(bestOf: .three, usesTieBreak: false, firstServer: .a)
-    let matchMockUp: Match = Match(teamA: ["player 1"], teamB: ["player 2"], rules: rulesMockUp)
+//    static let rulesMockUp: MatchRules = MatchRules(bestOf: .three, usesTieBreak: false, firstServer: .a)
+//    let matchMockUp: Match = Match(teamA: ["player 1"], teamB: ["player 2"], rules: rulesMockUp)
 
     var body: some Scene {
         WindowGroup {

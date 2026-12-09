@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// View for the user set the match configurations and add player names to create a ``Match``
 struct NewMatchView: View {
     @Environment(AppRouter.self) private var router
 
@@ -74,7 +75,7 @@ struct NewMatchView: View {
                     .padding(.bottom, 7)
 
                     Text(
-                        "Com o sorteio, os jogadores podem mudar de time."
+                        "Caso não selecione essa opção, as equipes serão distribuídas em ordem de inserção dos jogadores."
                     )
                     .font(.caption2)
                     .foregroundStyle(.titleBtnText)
@@ -96,7 +97,7 @@ struct NewMatchView: View {
             }
             .padding(.horizontal)
 
-            ConfirmButton("Iniciar partida") {
+            ConfirmButton("Continuar") {
                 router.push(.confirmMatchView(match: draft.makeMatch()))
             }
             .padding()
@@ -111,6 +112,7 @@ struct NewMatchView: View {
     }
 }
 
+/// Component for the title section of the form to create and configure a new ``Match``
 struct FormSectionTitle: View {
     let text: String
 

@@ -8,6 +8,7 @@
 import SwiftData
 import SwiftUI
 
+/// Home view that shows previous and on going matchs.
 struct HomeView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var context
@@ -15,6 +16,7 @@ struct HomeView: View {
 
     @State private var viewModel = HomeViewModel()
     @State private var showDeleteError = false
+    @State private var swipedMatchID: UUID?
     @State private var titleCollapseProgress: CGFloat = 0
     @State private var contentBounds: CGRect = .zero
     @State private var titleOriginX: CGFloat = 0
@@ -62,6 +64,10 @@ struct HomeView: View {
                 LazyVStack(spacing: 16) {
                     ForEach(viewModel.matches) { match in
                         Button {
+                            guard swipedMatchID == nil,
+                                  viewModel.matches.contains(where: { $0 === match }),
+                                  !match.isFinished else { return }
+
                             router.push(.matchView(match: match))
                         } label: {
                             MatchViewComponent(match: match)
@@ -80,12 +86,19 @@ struct HomeView: View {
                                             from: repository
                                         )
                                     }
+                                    swipedMatchID = nil
                                 } catch {
                                     showDeleteError = true
                                 }
                             } label: {
                                 Label("Excluir", systemImage: "trash")
                                     .foregroundStyle(.white)
+                            }
+                        } onPresentationChanged: { isPresented in
+                            if isPresented {
+                                swipedMatchID = match.id
+                            } else if swipedMatchID == match.id {
+                                swipedMatchID = nil
                             }
                         }
                     }
@@ -155,6 +168,7 @@ struct HomeView: View {
     }
 }
 
+/// Custom modifier for navigation title behavior
 private struct CollapsingTitleLayout: Layout {
     var progress: CGFloat
     var centerX: CGFloat

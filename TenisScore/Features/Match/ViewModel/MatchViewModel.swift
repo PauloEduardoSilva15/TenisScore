@@ -8,19 +8,27 @@
 import Foundation
 import Observation
 
+///The struct receive result of match and winer of every stage
 struct StageResult: Hashable {
+    
+    /// The enum contains games and sets quantity of match
     enum Stage: Hashable {
         case game(number: Int), set(number: Int), match
     }
-
+    ///Stage of match
     let stage: Stage
+    ///Winer Side of game, set or match
     let winner: Side
 }
 
+
+/// The match ViewModel
 @MainActor
 @Observable
 final class MatchViewModel {
+    /// The match that this ViewModel manages
     let match: Match
+    private var timerStartedAt: Date?
     
     init(match: Match) {
         self.match = match
@@ -31,15 +39,64 @@ final class MatchViewModel {
 
     /// Whether the match is over.
     var isFinished: Bool { match.isFinished }
+    
+    /// Initialize match timer
+    func startTimer(at date: Date = .now) {
+        guard timerStartedAt == nil, !isFinished else { return }
+        timerStartedAt = date
+    }
 
+    /// Pause match timer
+    func pauseTimer(at date: Date = .now) {
+        guard let startedAt = timerStartedAt else { return }
+        match.activeDuration += max(0, date.timeIntervalSince(startedAt))
+        timerStartedAt = nil
+    }
+    
+    ///Formats the time to string
+    func formattedElapsedTime(at date: Date) -> String {
+        let runningDuration = timerStartedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0
+        let interval = match.activeDuration + runningDuration
+        
+        let seconds = max(0, Int(interval))
+        return String(
+            format: "%02d:%02d:%02d",
+            seconds / 3600,
+            (seconds % 3600) / 60,
+            seconds % 60
+        )
+    }
+    /// Returns the points scored by a given side
+    ///
+    /// - Parameter side: The side that scored.
     func points(for side: Side) -> Int {
+        
         return side == .a ? match.score.pointA : match.score.pointB
     }
     
+    ///Formats the points to a tennis scored
+    func formattedPoints(for side: Side) -> String {
+        let score = match.score
+        let points = side == .a ? score.pointA : score.pointB
+        let opponent = side == .a ? score.pointB : score.pointA
+        switch points {
+        case 0: return "0"
+        case 1: return "15"
+        case 2: return "30"
+        default: return points >= 4 && points == opponent + 1 ? "AD" : "40"
+        }
+    }
+    
+    /// Returns the games won by a given side
+    ///
+    /// - Parameter side: The side that won the game.
     func games(for side: Side) -> Int {
         return side == .a ? match.score.gameA : match.score.gameB
     }
     
+    /// Returns the sets won by a given side
+    ///
+    /// - Parameter side: The side that won the set.
     func sets(for side: Side) -> Int {
         return side == .a ? match.score.setA : match.score.setB
     }
@@ -53,7 +110,7 @@ final class MatchViewModel {
         match.history.record(side)
         return result(afterPointWonBy: side)
     }
-
+    ///Cancel Match in in progress
     func cancel(using repository: MatchRepository) throws {
         guard !isFinished else { return }
         match.isCancelled = true
@@ -64,17 +121,19 @@ final class MatchViewModel {
             throw error
         }
     }
-
+    ///Undo the match history
     func undo() {
         guard !match.isCancelled else { return }
         match.history.undo()
     }
+    ///Redo the match history
     @discardableResult
     func redo() -> StageResult? {
         guard !match.isCancelled, let side = match.history.redo() else { return nil }
         return result(afterPointWonBy: side)
     }
-
+    
+    ///Return stage result of match
     private func result(afterPointWonBy side: Side) -> StageResult? {
         let score = match.score
         // A game-winning point resets both point counters, including in a tie-break.

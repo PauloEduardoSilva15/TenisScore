@@ -8,6 +8,11 @@
 import Foundation
 import SwiftData
 
+
+
+/// Repository of Match class
+///
+/// Receive the ModelContext for communicate between Views and Match Class
 @MainActor
 class MatchRepository {
     private let context: ModelContext
@@ -16,6 +21,8 @@ class MatchRepository {
         self.context = context
     }
     
+    
+    ///Return a array with all matchs
     func fetchAll() throws -> [Match] {
         try context.fetch(FetchDescriptor<Match>(
             sortBy: [
@@ -24,6 +31,9 @@ class MatchRepository {
         ))
     }
     
+    ///Return a specific match
+    ///- Parameters:
+    ///     - id: Match id for search
     func fetch(by id: UUID) throws -> Match? {
         var descriptor = FetchDescriptor<Match>(
             predicate: #Predicate { $0.id == id }
@@ -32,6 +42,7 @@ class MatchRepository {
         return try context.fetch(descriptor).first
     }
     
+    ///Save a match in context
     func save(_ match: Match) throws {
         if match.modelContext == nil {
             context.insert(match)
@@ -39,6 +50,8 @@ class MatchRepository {
         try context.save()
     }
     
+    
+    ///Delete a match in context
     func delete(_ match: Match) throws {
         context.delete(match)
         try context.save()

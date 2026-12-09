@@ -7,11 +7,33 @@
 
 import Foundation
 
-/// Match não guarda mais o placar. Ele guarda o histórico, e o placar é recontado a partir dele.
+/// The scoreboard of a tennis match: points, games and sets of both sides.
+///
+/// A `Score` starts at zero and is built by adding points one at a time ``add(_:)``.
+/// Each point may close a game, and each closed game may close a set.
+///
+/// ``Match`` does not store a score. It stores a ``PointHistory`` and replays it
+/// into a new `Score` whenever the scoreboard is needed.
+///
+/// ## Counting rules
+///
+/// - **Game:** at least 4 points and a lead of 2.
+/// - **Tie-break:** at least 7 points and a lead of 2.
+/// - **Set:** at least 6 games and a lead of 2, or winning the tie-break.
+///
+/// Points are stored as plain counts (0, 1, 2, 3...), not as the tennis calls
+/// (0, 15, 30, 40, advantage). Converting them is a job for whoever displays the score.
+///
+/// - Note: `Score` does not know when the match is over and keeps counting any point
+///  it receives. ``Match/winner`` is what decides the match.
 nonisolated class Score {
-    /// Inicia o placar Score com a pontuação de pontos, games e sets zerada para cada time.
+    /// Points of side A and side B in the current game or tie-break.
     private(set) var pointA = 0, pointB = 0
+
+    /// Games won by side A and side B in the current set.
     private(set) var gameA = 0, gameB = 0
+    
+    /// Sets won by side A and side B.
     private(set) var setA = 0, setB = 0
     
     /// Whether sets are decided by a tie-break at 6-6.
@@ -19,43 +41,54 @@ nonisolated class Score {
 
     /// Whether the current game is a tie-break.
     var isTieBreak: Bool { usesTieBreak && gameA == 6 && gameB == 6 }
+    
+    /// The number of games finished in the whole match, across all sets.
+    ///
+    /// A tie-break counts as one game.
+    private(set) var gamesPlayed = 0
 
+    /// Creates an empty scoreboard.
+    ///
+    /// - Parameter usesTieBReak: Whether a set tied at 6-6 goes to a tie-break.
+    ///     See ``MatchRules/usesTieBreak``.
     init(usesTieBreak: Bool = true) {
         self.usesTieBreak = usesTieBreak
     }
 
-    /// Função que adiciona pontos para um time a partir do lado que pontuou.
+    /// Gives one point to a side and updates games and sets accordingly.
     ///
-    /// Também verifica se há condição para vencer um game.
+    /// - Parameter side: The side that won the point.
     func add(_ side: Side) {
         if side == .a { pointA += 1 } else { pointB += 1 }
         gameWon()
     }
 
-    /// Verifica se alguém venceu o game
+    /// Closes the current game if one side has won it.
     ///
-    /// max() compara e retorna o maior valor dentre os argumentos.
-    /// abs() retorna o valor absoluto (positivo) do resultado. Se resultado for -4, abs retorna 4.
-    /// Também verifica se há condição de alguém vencer um set.
-    /// Closes the game when a side has at least 4 points and leads by 2.
-    /// Closes a game (4 points) or tie-break (7 points), both with a lead of 2.
+    /// A regular game needs 4 points and a tie-breaks needs 7, both with a lead of 2.
+    /// When the game closes, the points reset and the set is checked.
     private func gameWon() {
         let wasTieBreak = isTieBreak
         let minimum = wasTieBreak ? 7 : 4
+        
+        // `max`picks the leader`s points; `abs`gives the lead regardless of who is ahead.
         guard max(pointA, pointB) >= minimum, abs(pointA - pointB) >= 2 else { return }
         if pointA > pointB { gameA += 1 } else { gameB += 1 }
+        gamesPlayed += 1
         pointA = 0
         pointB = 0
         setWon(byTieBreak: wasTieBreak)
     }
 
-    /// Verifica se alguém venceu o set
-    /// Closes the set after a tie-break, or at 6 games with a lead of 2.
+    /// Closes the current set if one side has won it.
+    ///
+    /// When the set closes, the games of both sides reset.
+    ///
+    /// - Parameter byTueBReak: Wheter the game just finished was a tie-break,
+    /// which wins the set 7-6 without the usual lead of 2 games.
     private func setWon(byTieBreak: Bool) {
         guard byTieBreak || (max(gameA, gameB) >= 6 && abs(gameA - gameB) >= 2) else { return }
-//        guard gameA == 6 || gameB == 6 else { return }
         if gameA > gameB { setA += 1 } else { setB += 1 }
-//        if gameA == 6 { setA += 1 } else { setB += 1 }
         gameA = 0
         gameB = 0
     }
