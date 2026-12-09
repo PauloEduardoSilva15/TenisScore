@@ -8,6 +8,7 @@
 import SwiftUI
 import ConfettiSwiftUI
 
+/// View that appears when an stage of the match ends, showing the winner of the current stage.
 struct EndStageView: View {
     @Environment(AppRouter.self) private var router
 

@@ -7,6 +7,9 @@
 
 import SwiftUI
 
+/// Component for standard tag text to show who serve.
+///
+/// - Parameter match: receives a ``Match`` to keep track of who servers
 struct ServeTextCapsule: View {
     private let cardCornerRadius: CGFloat = 28.0
 
@@ -45,6 +48,7 @@ struct ServeTextCapsule: View {
     }
 }
 
+/// View component for style text with a capsule background.
 struct TextCapsule: View {
     let text: String
 

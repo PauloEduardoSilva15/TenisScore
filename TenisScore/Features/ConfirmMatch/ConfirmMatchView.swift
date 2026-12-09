@@ -8,6 +8,8 @@
 import SwiftData
 import SwiftUI
 
+/// View that shows a resume with match details and configuration
+/// so the user can confirm all information before start the match.
 struct ConfirmMatchView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
@@ -78,6 +80,7 @@ struct ConfirmMatchView: View {
     }
 }
 
+/// Component for the Match resume card
 struct ConfirmMatchViewComponent: View {
     let match: Match
     private let paddingDefaultValueForThisView: CGFloat = 18
@@ -114,11 +117,9 @@ struct ConfirmMatchViewComponent: View {
                     HStack(spacing: 16) {
                         ScoreTeamCard(match: match, side: .a, teamColor: .blue)
                             .aspectRatio(1, contentMode: .fit)
-//                            .padding()
 
                         ScoreTeamCard(match: match, side: .b, teamColor: .red)
                             .aspectRatio(1, contentMode: .fit)
-//                            .padding()
                     }
                 }
                 .padding(.horizontal)
@@ -129,6 +130,7 @@ struct ConfirmMatchViewComponent: View {
         }
     }
 
+    /// Private function to format day time properly.
     private func formattedDate(_ date: Date) -> String {
         let calendar = Calendar.current
         let now = Date()

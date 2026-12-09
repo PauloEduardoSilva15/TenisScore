@@ -7,8 +7,8 @@
 
 import SwiftUI
 
+/// Team card square with team color, team name and score.
 struct MatchScoreView: View {
-//    var match: Match
     let viewModel: MatchViewModel
     let side: Side
     
@@ -16,14 +16,6 @@ struct MatchScoreView: View {
     @ScaledMetric(relativeTo: .title) private var scoreSize = 66
 
     @State private var showScoringError = false
-
-    //let onWin: (ScoringResult) -> Void
-
-    //    private var currentPoints: Int {
-    //        match.activeSet?.activeGame?.points.first {
-    //            $0.matchSide.id == side.id
-    //        }?.points ?? 0
-    //    }
 
     var body: some View {
         VStack {

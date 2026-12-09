@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Card component for Home View. It style the card of on going, ended and cancealled matchs.
 struct MatchViewComponent: View {
     let match: Match
     private let paddingDefaultValueForThisView: CGFloat = 18

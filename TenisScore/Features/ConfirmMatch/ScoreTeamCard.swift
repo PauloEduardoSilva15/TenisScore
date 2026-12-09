@@ -6,6 +6,7 @@
 //
 import SwiftUI
 
+/// Component for the squares of team cards with team color and the name of players.
 struct ScoreTeamCard: View {
     public enum TeamColor {
         case blue
@@ -51,10 +52,8 @@ struct ScoreTeamCard: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
-                //                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Text(matchSide.joined(separator: " · "))
                     .foregroundStyle(.white)
-                //                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding()
         }

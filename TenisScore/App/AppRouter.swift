@@ -18,7 +18,6 @@ import SwiftUI
 @Observable
 final class AppRouter {
     /// Navigation stack used by `NavigationStack`.
-//    var path = NavigationPath()
     var path: [Route] = []
     
     /// Currently presented sheet, if any.

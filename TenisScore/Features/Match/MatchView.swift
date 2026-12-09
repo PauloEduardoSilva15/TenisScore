@@ -8,6 +8,7 @@
 import SwiftData
 import SwiftUI
 
+/// Main view for the match User can see both teams score and increase points using the team color buttons.
 struct MatchView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext

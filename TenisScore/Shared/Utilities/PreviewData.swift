@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Private data mockup to use in ``#Preview``
 private let players: [String] = ["Jog 1", "jog 2"]
 
 private let previewMatch: Match = Match(teamA: players, teamB: players, rules: MatchRules(bestOf: .five, usesTieBreak: false, firstServer: .a))

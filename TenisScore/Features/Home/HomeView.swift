@@ -8,6 +8,7 @@
 import SwiftData
 import SwiftUI
 
+/// Home view that shows previous and on going matchs.
 struct HomeView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var context
@@ -167,6 +168,7 @@ struct HomeView: View {
     }
 }
 
+/// Custom modifier for navigation title behavior
 private struct CollapsingTitleLayout: Layout {
     var progress: CGFloat
     var centerX: CGFloat

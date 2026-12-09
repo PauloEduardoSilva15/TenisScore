@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Component for the confirm button
 public struct ConfirmButton: View {
     private let text: String
     private let action: () -> Void

@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Liquid Glass background card to build view cards components
 public struct LiquidGlassCard<Content: View>: View {
     private let content: Content
 

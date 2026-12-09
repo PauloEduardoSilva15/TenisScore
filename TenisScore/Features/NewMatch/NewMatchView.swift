@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// View for the user set the match configurations and add player names to create a ``Match``
 struct NewMatchView: View {
     @Environment(AppRouter.self) private var router
 

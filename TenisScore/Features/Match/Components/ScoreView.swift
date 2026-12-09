@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Component view that shows sets and games score for each team.
 struct ScoreView: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -50,7 +51,6 @@ struct ScoreView: View {
                     Text(viewModel.match.teamA.joined(separator: " • "))
                         .lineLimit(2)
                         .foregroundStyle(.text)
-                    //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
 
@@ -69,7 +69,6 @@ struct ScoreView: View {
                     Text(viewModel.match.teamB.joined(separator: " • "))
                         .lineLimit(2)
                         .foregroundStyle(.text)
-                    //                    .padding(1)
                 }
                 .frame(maxWidth: .infinity)
             }

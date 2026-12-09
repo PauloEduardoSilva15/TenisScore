@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Component to style the card of winners that shows up when an stage ends.
 struct WinnerCardView: View {
     let match: Match
     let result: StageResult
@@ -55,7 +56,6 @@ struct WinnerCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassEffect(.regular, in: .rect(cornerRadius: 30))
-//        .frame(height: 200)
     }
     
     private struct FooterSectionCard: View {
