@@ -34,6 +34,9 @@ final class MatchViewModel {
         self.match = match
     }
     
+    /// Who serves in the current stage
+    var whoServes: Side { match.whoServes }
+    
     /// The side that won the match, if any.
     var winner: Side? { match.winner }
 
